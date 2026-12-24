@@ -4,7 +4,7 @@
 # Usage: ./01-setup.sh [--dry-run] [--yes]
 # Installs only what is missing (nginx, MariaDB, Redis, certbot, git, PM2). It never changes
 # the configuration of anything that already exists and never upgrades packages.
-# Node.js 18 or newer must already be installed (the script stops if not).
+# Node.js: installs Ubuntu's version (or NodeSource 22 when that is older than 20) if there is none; stops if an older or per-user one is in use.
 # STOPS if port 3210, /var/www/raisee, the user or the database exist and the setup
 # marker is missing (that means something else owns them).
 # Run twice: the second run sees the marker, prints "already set up" and exits 0.
@@ -29,9 +29,26 @@ fi
 
 # 1. Preconditions
 log "step 1/7: checks"
-have node || die "Node.js is not installed. Install Node 18 or newer first (owner decision), then re-run."
-NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
-[ "$NODE_MAJOR" -ge 18 ] || die "Node ${NODE_MAJOR} is too old. Node 18 or newer is required."
+# Node must work for every user. A copy under someone's home (nvm) is invisible to raisee.
+node_ok() { have node && case "$(readlink -f "$(command -v node)")" in /home/*|/root/*) false ;; *) [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 20 ] ;; esac; }
+if ! node_ok; then
+  if have node; then die "node is $(command -v node) ($(node -v)). A system-wide Node 20+ is needed, and replacing yours could affect another project. Ask before continuing."; fi
+  run_root apt-get update
+  CAND="$(apt-cache policy nodejs 2>/dev/null | sed -n 's/^ *Candidate: \([0-9][0-9]*\)\..*/\1/p')"
+  if [ "${CAND:-0}" -ge 20 ]; then
+    confirm "Node.js is not installed. Install version ${CAND} from Ubuntu itself?"
+    run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nodejs npm
+  else
+    confirm "Node.js is not installed and Ubuntu's own version is too old. Install Node 22 from the official NodeSource repository?"
+    run_root install -d -m 755 /etc/apt/keyrings
+    run bash -c 'set -euo pipefail; curl -fsSL https://deb.nodesource.com/gpgkey/nodesource.gpg.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/nodesource.gpg'
+    run bash -c 'echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" | sudo tee /etc/apt/sources.list.d/nodesource.list >/dev/null'
+    run_root apt-get update
+    run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then log "DRY-RUN stops here: the next checks need Node"; exit 0; fi
+  hash -r
+fi
 have npm || die "npm is missing"
 have openssl || die "openssl is missing"
 have curl || die "curl is missing"
@@ -83,8 +100,8 @@ fi
 log "step 4/7: questions"
 ask DOMAIN "Final domain" "$DEFAULT_DOMAIN"
 ask TEST_DOMAIN "Temporary test domain (leave as 'none' to skip)" "none"
-ask REPO_URL "Git repository URL (https, no password in the URL)"
-ask DEFAULT_REF "Branch, tag or commit to deploy by default" "main"
+ask REPO_URL "Git repository URL (https, no password in the URL)" "$DEFAULT_REPO"
+ask DEFAULT_REF "Branch, tag or commit to deploy by default" "$DEFAULT_BRANCH"
 for v in DOMAIN TEST_DOMAIN REPO_URL DEFAULT_REF; do check_value "$v" "${!v}"; done
 case "$REPO_URL" in *@*:*|*://*:*@*) die "REPO_URL must not contain a password" ;; esac
 

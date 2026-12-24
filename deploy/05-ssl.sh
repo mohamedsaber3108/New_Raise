@@ -42,6 +42,14 @@ if [ ! -L "/etc/nginx/sites-enabled/${NGINX_SITE}" ]; then
   if [ "$DRY_RUN" -eq 1 ]; then warn "nginx site not installed yet (a real run would stop here)"; else die "run 04-nginx.sh first"; fi
 fi
 
+# Old RAISE certificate still valid and already used by the new site: nothing to ask or request.
+if [ "$DRY_RUN" -eq 0 ] && [ "$WHICH" != both ] && "${SUDO[@]}" test -s "/etc/letsencrypt/live/${NAMES}/fullchain.pem" \
+  && "${SUDO[@]}" grep -q "/etc/letsencrypt/live/${NAMES}/" "/etc/nginx/sites-available/${NGINX_SITE}"; then
+  log "certificate present: ${NAMES} (already in use)"
+  log "SSL OK"
+  exit 0
+fi
+
 RAISEE_SERVER_IP="${RAISEE_SERVER_IP:-}"
 ask RAISEE_SERVER_IP "Public (Elastic) IP of THIS server"
 CERT_EMAIL="${RAISEE_CERT_EMAIL:-}"
@@ -66,6 +74,7 @@ done
 # One certificate for all names of this run (the first name is the certificate name).
 FIRST="${TODO[0]}"
 if "${SUDO[@]}" test -s "/etc/letsencrypt/live/${FIRST}/fullchain.pem"; then
+  "${SUDO[@]}" grep -q "/etc/letsencrypt/live/${FIRST}/" "/etc/nginx/sites-available/${NGINX_SITE}" || die "a certificate exists but the site does not use it. Run 04-nginx.sh again."
   log "certificate present: ${FIRST} (skipped, already issued)"
 else
   DARGS=()

@@ -58,7 +58,7 @@ collect() {
 
   section runtimes
   for c in node npm pm2 git nginx certbot mysql mariadb redis-server psql; do
-    if have "$c"; then printf '%s: ' "$c"; { "$c" --version 2>&1 || "$c" -v 2>&1; } | head -n1; else printf '%s: not installed\n' "$c"; fi
+    if have "$c"; then printf '%s: ' "$c"; { if [ "$c" = nginx ]; then "$c" -v; else "$c" --version; fi 2>&1; } | sed -n 1p; else printf '%s: not installed\n' "$c"; fi
   done
 
   section ports-others
@@ -71,11 +71,10 @@ collect() {
   while IFS= read -r f; do sha256sum "$f" 2>/dev/null || printf 'unreadable %s\n' "$f"; done < <(nginx_files)
 
   section nginx-server-names-others
-  while IFS= read -r f; do grep -hE '^\s*server_name\s' "$f" 2>/dev/null || true; done < <(nginx_files) | sed 's/^\s*//' | sort -u || true
+  while IFS= read -r f; do server_names "$f"; done < <(nginx_files) | sort -u || true
 
   section http-others
-  while IFS= read -r f; do grep -hE '^\s*server_name\s' "$f" 2>/dev/null || true; done < <(nginx_files) \
-    | sed 's/^\s*server_name\s*//; s/;//' | tr ' ' '\n' | grep -E '^[a-z0-9.-]+\.[a-z]{2,}$' | sort -u \
+  while IFS= read -r f; do server_names "$f"; done < <(nginx_files) | grep -E '^[a-z0-9.-]+\.[a-z]{2,}$' | sort -u \
     | while IFS= read -r n; do
         [ "$n" = "$FINAL_DOMAIN" ] && continue
         printf '%s %s\n' "$n" "$(http_code "https://${n}/")"
@@ -83,28 +82,23 @@ collect() {
 
   section pm2-others
   if have pm2 && have node; then
-    for h in "${HOME}"/.pm2 /home/*/.pm2 /root/.pm2; do
+    for h in /home/*/.pm2 /root/.pm2; do
       [ -f "$h/pm2.pid" ] || continue
       pid="$(cat "$h/pm2.pid" 2>/dev/null || true)"
       if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then continue; fi
       owner="$(stat -c %U "$h")"
       [ "$owner" = "$APP_USER" ] && continue
-      printf 'pm2home=%s\n' "$h"
       if [ "$owner" = "$(id -un)" ]; then
-        PM2_HOME="$h" pm2 jlist 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{JSON.parse(s.slice(s.indexOf("["))).forEach(p=>console.log(p.name,p.pm2_env.status))}catch(e){console.log("unparsed")}})' || true
+        PM2_HOME="$h" pm2 jlist 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{JSON.parse(s.slice(s.indexOf("["))).forEach(p=>console.log(process.argv[1],p.name,p.pm2_env.status))}catch(e){console.log("unparsed")}})' "$owner" || true
       else
         printf '(owned by %s, not read: needs that user)\n' "$owner"
       fi
     done
-  else
-    printf 'pm2 or node not installed\n'
   fi
 
   section databases-others
   if have mysql && "${SUDO[@]}" -n mysql -N -e 'SELECT 1' >/dev/null 2>&1; then
     "${SUDO[@]}" -n mysql -N -e 'SHOW DATABASES' | grep -Ev "^(information_schema|performance_schema|mysql|sys|${DB_NAME}|${DB_NAME}_restore_test)\$" | sort || true
-  else
-    printf 'mysql: unavailable without a password prompt\n'
   fi
   if have psql && "${SUDO[@]}" -n -u postgres psql -Atqc 'SELECT 1' >/dev/null 2>&1; then
     "${SUDO[@]}" -n -u postgres psql -Atqc 'SELECT datname FROM pg_database WHERE NOT datistemplate ORDER BY 1' | sed 's/^/postgres:/'
@@ -112,9 +106,7 @@ collect() {
 
   section redis-databases-others
   if have redis-cli; then
-    redis-cli INFO keyspace 2>/dev/null | grep -E '^db[0-9]+:' | cut -d: -f1 | { if [ -n "$OWN_REDIS_DB" ]; then grep -vx "db${OWN_REDIS_DB}"; else cat; fi; } || printf 'redis: unavailable or none\n'
-  else
-    printf 'redis-cli not installed\n'
+    redis-cli INFO keyspace 2>/dev/null | grep -E '^db[0-9]+:' | cut -d: -f1 | { if [ -n "$OWN_REDIS_DB" ]; then grep -vx "db${OWN_REDIS_DB}"; else cat; fi; } || true
   fi
 
   section services-others
@@ -134,6 +126,7 @@ collect() {
 
 if [ "$DRY_RUN" -eq 1 ]; then
   log "would write ${OUT_DIR}/inventory-${LABEL}-<time>.txt. Showing the content on screen only."
+  set +e +o pipefail; trap - ERR
   collect
   exit 0
 fi
@@ -141,7 +134,12 @@ fi
 mkdir -p "$OUT_DIR"
 chmod 700 "$OUT_DIR"
 OUT_FILE="${OUT_DIR}/inventory-${LABEL}-$(timestamp).txt"
+# A missing tool or a closed pipe (nginx -v | head) must not end the inventory half way.
+set +e +o pipefail
+trap - ERR
 collect >"$OUT_FILE" 2>&1
+set -e -o pipefail
+grep -q '^db_exists=' "$OUT_FILE" || die "inventory is incomplete, read ${OUT_FILE}"
 if [ "$QUIET" -eq 0 ]; then cat "$OUT_FILE"; fi
 printf '%s\n' "$OUT_FILE" >"${OUT_DIR}/latest-${LABEL}.path"
 log "Inventory saved: ${OUT_FILE}"

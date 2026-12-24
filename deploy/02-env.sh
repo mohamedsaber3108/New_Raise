@@ -61,15 +61,11 @@ if [ -n "$SMTP_HOST" ]; then
   ask_secret SMTP_PASS "SMTP password"
 fi
 STRIPE_SECRET="${RAISEE_STRIPE_SECRET:-}"; STRIPE_WEBHOOK="${RAISEE_STRIPE_WEBHOOK:-}"; STRIPE_PUBLISHABLE="${RAISEE_STRIPE_PUBLISHABLE:-}"
-ask_secret STRIPE_SECRET "Stripe secret key" optional
-ask_secret STRIPE_WEBHOOK "Stripe webhook secret" optional
-if [ -z "$STRIPE_PUBLISHABLE" ] && [ "$DRY_RUN" -eq 0 ] && [ -t 0 ]; then
-  read -r -p "Stripe publishable key (Enter to skip): " STRIPE_PUBLISHABLE
-fi
+# Stripe is not asked for: ticket sales are closed. Pre-set the variables above when they open.
 REDIS_DB="${RAISEE_REDIS_DB:-}"
 ask REDIS_DB "Redis database number reserved for RAISEE (must be empty)" "5"
 REDIS_PASSWORD="${RAISEE_REDIS_PASSWORD:-}"
-ask_secret REDIS_PASSWORD "Redis password" optional
+if [ "$DRY_RUN" -eq 0 ] && redis-cli ping 2>&1 | grep -q NOAUTH; then ask_secret REDIS_PASSWORD "Redis password"; fi
 
 for v in ADMIN_EMAIL ADMIN_PASSWORD SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS STRIPE_SECRET STRIPE_WEBHOOK STRIPE_PUBLISHABLE REDIS_DB REDIS_PASSWORD; do
   check_value "$v" "${!v}"
@@ -101,7 +97,7 @@ PORT='${APP_PORT}'
 APP_URL='https://${DOMAIN}'
 FRONTEND_URL='https://${DOMAIN}'
 BRAND_NAME='RAISEE.EG'
-BRAND_EMAIL='${ADMIN_EMAIL}'
+BRAND_EMAIL='${RAISEE_BRAND_EMAIL:-partnerships@raise.usamif.com}'
 ADMIN_EMAIL='${ADMIN_EMAIL}'
 ADMIN_PASSWORD='${ADMIN_PASSWORD}'
 DB_HOST='127.0.0.1'
@@ -120,7 +116,7 @@ REDIS_HOST='127.0.0.1'
 REDIS_PORT='6379'
 REDIS_PASSWORD='${REDIS_PASSWORD}'
 REDIS_DB='${REDIS_DB}'
-REDIS_PREFIX='raisee:'
+REDIS_PREFIX='raisee'
 SMTP_HOST='${SMTP_HOST}'
 SMTP_PORT='${SMTP_PORT}'
 SMTP_USER='${SMTP_USER}'

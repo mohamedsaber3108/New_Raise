@@ -340,3 +340,25 @@ html:not(.motion) .interlock .a, html:not(.motion) .interlock .b { transform: no
 .sec.red .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .closing .stick { align-items: flex-end; }
 .closing h2 { margin-bottom: 1.5rem; }
+
+/* Orange buttons are also links, and ".site a" would turn their text white */
+.site a.btn:not(.line):not(.dark), .site button.btn:not(.line):not(.dark) { color: var(--ink); }
+.site a.btn.dark { color: var(--paper); }
+
+/* Hero: the words sit in the dark sky above the horizon, the boats stay clear below */
+.hero.live .copy { position: absolute; inset-inline: 0; top: clamp(5rem, 13svh, 8.5rem); padding: 0; }
+.hero.live .stage { top: 0; }
+.hero h1 { font-size: clamp(2.1rem, min(6.6vw, 9svh), 5rem); }
+.hero .stage p.lead { max-width: 34rem; text-shadow: 0 1px 14px rgb(11 10 9 / 0.75); }
+.hero.live .shade { background: linear-gradient(180deg, rgb(11 10 9 / 0.88), rgb(11 10 9 / 0.62) 42%, transparent 68%); }
+.hero.live .stage ~ .stage .big { text-shadow: 0 2px 18px rgb(11 10 9 / 0.7); }
+@media (min-width: 62rem) {
+  .hero.live .shade { background: linear-gradient(to right, rgb(11 10 9 / 0.8), rgb(11 10 9 / 0.35) 48%, transparent 66%); }
+  [dir="rtl"] .hero.live .shade { background: linear-gradient(to left, rgb(11 10 9 / 0.8), rgb(11 10 9 / 0.35) 48%, transparent 66%); }
+  .hero.live .stage:last-child { max-width: min(30vw, 26rem); }
+  .hero.live .stage:last-child .big { font-size: clamp(1.7rem, 2.9vw, 2.8rem); }
+}
+
+/* The title is focused by script when the step changes; it is not a control */
+.site h1[tabindex="-1"]:focus-visible { outline: none; }
+.site .steps { margin-bottom: 1.75rem; }

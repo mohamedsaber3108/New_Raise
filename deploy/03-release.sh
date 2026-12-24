@@ -110,7 +110,7 @@ run as_app bash -c 'cd "$1/backend" && npm ci --no-audit --no-fund' _ "$REL"
 STEP="frontend build"
 log "step 5/9: frontend dependencies and build"
 STRIPE_PK="$(conf_get "$ENV_FILE" STRIPE_PUBLISHABLE_KEY)"
-run as_app bash -c 'cd "$1/frontend" && npm ci --no-audit --no-fund && VITE_API_URL=/api/v1 VITE_STRIPE_PUBLISHABLE_KEY="$2" NODE_OPTIONS=--max-old-space-size=1536 npm run build' _ "$REL" "$STRIPE_PK"
+run as_app bash -c 'cd "$1/frontend" && npm ci --no-audit --no-fund && VITE_API_URL=/api/v1 VITE_SITE_URL="https://$3" VITE_STRIPE_PUBLISHABLE_KEY="$2" NODE_OPTIONS=--max-old-space-size=1536 npm run build' _ "$REL" "$STRIPE_PK" "$(conf_get "$CONF_FILE" DOMAIN)"
 if [ "$DRY_RUN" -eq 0 ]; then as_app test -s "${REL}/frontend/dist/index.html" || die "frontend build produced no dist/index.html"; fi
 
 STEP="migrate"

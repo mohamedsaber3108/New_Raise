@@ -1,3 +1,22 @@
+# نشر RAISEE
+
+الطريقة المعتمدة أمر واحد، بمستخدم السيرفر العادي ومن غير `sudo`:
+
+```bash
+cd ~/raisee-deploy && git pull
+cd deploy && ./deploy.sh --check   # قراءة فقط
+./deploy.sh                        # النشر، وبيسألك قبل ما يحوّل الدومين
+```
+
+- لو وقف في أي خطوة: صلّح السبب وشغّل نفس الأمر تاني. الخطوات اللي خلصت بتتساب.
+- تحديث الموقع بعد كده: نفس الأمرين.
+- رجوع لإصدار سابق: `./rollback.sh`
+- رجوع لموقع RAISE القديم: `./04-nginx.sh --restore-old`
+
+باقي الملف تفاصيل كل سكربت لوحده.
+
+---
+
 # RAISEE.EG deploy guide (shared server)
 
 Scope: this guide installs RAISEE next to other projects on one Ubuntu server. Every script works only on:

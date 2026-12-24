@@ -13,6 +13,8 @@ DB_NAME="raisee"
 DB_USER="raisee"
 NGINX_SITE="raisee"
 DEFAULT_DOMAIN="raise.usamif.com"
+DEFAULT_REPO="https://github.com/mohamedsaber3108/New_Raise.git"
+DEFAULT_BRANCH="deps/security-refresh"
 SHARED_DIR="${APP_ROOT}/shared"
 RELEASES_DIR="${APP_ROOT}/releases"
 BACKUP_DIR="${APP_ROOT}/backups"
@@ -28,7 +30,11 @@ DRY_RUN=0
 ASSUME_YES=0
 ARGS=()
 
-if [ "$(id -u)" -eq 0 ]; then SUDO=(); else SUDO=(sudo); fi
+# Always sudo, also as root: as_app needs "sudo -u raisee", and "-n" below is a sudo option.
+SUDO=(sudo)
+
+# Never stop without saying where.
+trap 'printf "[%s] STOPPED: command failed at line %s\n" "$(basename "$0")" "$LINENO" >&2' ERR
 
 log()  { printf '[%s] %s\n' "$(basename "$0")" "$*"; }
 warn() { printf '[%s] WARNING: %s\n' "$(basename "$0")" "$*" >&2; }
@@ -72,7 +78,9 @@ as_app() {
   if [ "$(id -un)" = "$APP_USER" ]; then
     "$@"
   else
-    "${SUDO[@]}" -u "$APP_USER" -H "$@"
+    # From "/", because raisee may not enter the operator's home folder (mode 750 on Ubuntu),
+    # and node, pm2 and find all fail in a folder they cannot read.
+    (cd / && "${SUDO[@]}" -u "$APP_USER" -H "$@")
   fi
 }
 
@@ -152,6 +160,12 @@ write_file_as_app() {
   as_app bash -c 'umask 077; cat > "$1"' _ "$tmp"
   as_app chmod "$mode" "$tmp"
   as_app mv -f "$tmp" "$dest"
+}
+
+# server_names FILE -> every name the nginx file answers for, one per line.
+server_names() {
+  "${SUDO[@]}" sed 's/#.*//' "$1" 2>/dev/null | tr '\n' ' ' | grep -oE '(^|[;{[:space:]])server_name[[:space:]][^;]*;' \
+    | sed -E 's/^.*server_name[[:space:]]+//; s/;$//' | tr -s ' \t' '\n' | grep -v '^$' | sort -u || true
 }
 
 timestamp() { date -u +%Y%m%d-%H%M%S; }

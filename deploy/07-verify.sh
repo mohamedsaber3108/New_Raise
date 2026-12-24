@@ -102,7 +102,12 @@ else
   warn_line "test application skipped (--no-test-application)"
 fi
 
-# 5. other sites unchanged
+# 5. other sites unchanged (the old RAISE site and our own domain are left out on purpose)
+OLD_SITE="$(as_app cat "${SHARED_DIR}/old-raise-site" 2>/dev/null || true)"
+section_of() {
+  awk -v s="##SECTION $1" '$0==s{f=1;next} /^##SECTION /{f=0} f' "$2" \
+    | grep -vF -e "$DOMAIN" -e "${OLD_SITE:-<none>}" | LC_ALL=C sort -u || true
+}
 INV_DIR="${INV_DIR:-${HOME}/raisee-inventory}"
 BEFORE="$(cat "${INV_DIR}/latest-before.path" 2>/dev/null || true)"
 if [ -z "$BEFORE" ] || [ ! -f "$BEFORE" ]; then
@@ -111,14 +116,14 @@ else
   bash "${HERE}/00-inventory.sh" --label after --quiet --out-dir "$INV_DIR" >/dev/null
   AFTER="$(cat "${INV_DIR}/latest-after.path")"
   for sec in ports-others nginx-others nginx-server-names-others http-others pm2-others databases-others redis-databases-others services-others; do
-    A="$(awk -v s="##SECTION ${sec}" '$0==s{f=1;next} /^##SECTION /{f=0} f' "$BEFORE")"
-    B="$(awk -v s="##SECTION ${sec}" '$0==s{f=1;next} /^##SECTION /{f=0} f' "$AFTER")"
-    if [ "$A" = "$B" ]; then
-      pass "unchanged since before: ${sec}"
-    else
-      fail "changed since before: ${sec}"
-      diff <(printf '%s\n' "$A") <(printf '%s\n' "$B") | sed 's/^/        /' || true
-    fi
+    A="$(section_of "$sec" "$BEFORE")"
+    B="$(section_of "$sec" "$AFTER")"
+    LOST="$(LC_ALL=C comm -23 <(printf '%s\n' "$A") <(printf '%s\n' "$B") | grep -v '^$' || true)"
+    ADDED="$(LC_ALL=C comm -13 <(printf '%s\n' "$A") <(printf '%s\n' "$B") | grep -v '^$' || true)"
+    # Something that was there and is gone or different is a failure. New lines are usually
+    # the MariaDB, Redis or certbot that step 01 installed.
+    if [ -n "$LOST" ]; then fail "changed since before: ${sec}"; printf '%s\n' "$LOST" | sed 's/^/        was: /'; else pass "unchanged since before: ${sec}"; fi
+    if [ -n "$ADDED" ]; then printf '%s\n' "$ADDED" | sed 's/^/        new: /'; fi
   done
 fi
 
