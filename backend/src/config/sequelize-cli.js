@@ -8,6 +8,7 @@ module.exports = {
   database: isTest ? process.env.TEST_DB_NAME : process.env.DB_NAME,
   host: isTest ? process.env.TEST_DB_HOST : process.env.DB_HOST,
   port: isTest ? process.env.TEST_DB_PORT : process.env.DB_PORT,
-  dialect: 'postgres',
-  define: { underscored: true, timestamps: true },
+  dialect: 'mysql',
+  dialectOptions: { charset: 'utf8mb4' },
+  define: { charset: 'utf8mb4', collate: 'utf8mb4_unicode_ci', underscored: true, timestamps: true },
 };

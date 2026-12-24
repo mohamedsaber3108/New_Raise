@@ -13,7 +13,7 @@ let adminToken;
 
 beforeAll(async () => {
   // Create a test admin and generate admin token
-  adminToken = generateAdminToken({ id: 999, email: 'testadmin@raise.com', role: 'super_admin' });
+  adminToken = generateAdminToken({ id: 1, email: 'testadmin@raise.com', role: 'super_admin' });
 });
 
 // ─── Tracks API ───────────────────────────────────────────────────────────────
@@ -113,7 +113,7 @@ describe('POST /api/v1/discounts (admin)', () => {
       .send({ code, discount_percent: 20, max_uses: 100 });
     expect(res.status).toBe(201);
     expect(res.body.data.code).toBe(code.toUpperCase());
-    expect(res.body.data.discount_percent).toBe('20.00');
+    expect(Number(res.body.data.discount_percent)).toBe(20);
   });
 
   it('creates fixed-amount discount code', async () => {

@@ -9,6 +9,8 @@ class ApiResponse {
   }
 
   static success(res, data, message = 'Success', statusCode = 200, meta = null) {
+    // Several controllers pass meta as the 4th argument; accept both forms.
+    if (statusCode && typeof statusCode === 'object') { meta = statusCode; statusCode = 200; }
     return res.status(statusCode).json(new ApiResponse(statusCode, data, message, meta));
   }
 

@@ -1,14 +1,15 @@
 // backend/src/config/swagger.js
 const swaggerJsdoc = require('swagger-jsdoc');
+const brand = require('./brand');
 
 const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'RAISE Experience Hub API',
+      title: `${brand.name} API`,
       version: '1.0.0',
-      description: 'Production API for RAISE Experience Hub — Startup & Investor Conference Platform',
-      contact: { name: 'RAISE Team', email: 'api@raise.com' },
+      description: `API for the ${brand.name} website and admin panel`,
+      contact: { name: brand.name, email: brand.email },
     },
     servers: [
       { url: `${process.env.APP_URL}/api/v1`, description: 'Production' },

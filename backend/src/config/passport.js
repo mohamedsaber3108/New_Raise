@@ -55,30 +55,32 @@ const handleOAuthProfile = async (provider, profile, done) => {
   }
 };
 
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_ID !== 'placeholder') {
-  passport.use(new GoogleStrategy({
-    clientID: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: `${process.env.APP_URL}/api/v1/auth/google/callback`,
-  }, (accessToken, refreshToken, profile, done) => handleOAuthProfile('google', profile, done)));
-}
+// A provider is only registered when its keys exist. Without this guard the whole
+// API refuses to start if a single login provider is not configured.
+const on = (key) => process.env[key] && !process.env[key].startsWith('your_');
 
-if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_ID !== 'placeholder') {
-  passport.use(new GitHubStrategy({
-    clientID: process.env.GITHUB_CLIENT_ID,
-    clientSecret: process.env.GITHUB_CLIENT_SECRET,
-    callbackURL: `${process.env.APP_URL}/api/v1/auth/github/callback`,
-    scope: ['user:email'],
-  }, (accessToken, refreshToken, profile, done) => handleOAuthProfile('github', profile, done)));
-}
+if (on('GOOGLE_CLIENT_ID')) passport.use(new GoogleStrategy({
+  clientID: process.env.GOOGLE_CLIENT_ID,
+  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  callbackURL: `${process.env.APP_URL}/api/v1/auth/google/callback`,
+}, (accessToken, refreshToken, profile, done) => handleOAuthProfile('google', profile, done)));
 
-if (process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_ID !== 'placeholder') {
-  passport.use(new FacebookStrategy({
-    clientID: process.env.FACEBOOK_APP_ID,
-    clientSecret: process.env.FACEBOOK_APP_SECRET,
-    callbackURL: `${process.env.APP_URL}/api/v1/auth/facebook/callback`,
-    profileFields: ['id', 'emails', 'name', 'photos'],
-  }, (accessToken, refreshToken, profile, done) => handleOAuthProfile('facebook', profile, done)));
-}
+if (on('GITHUB_CLIENT_ID')) passport.use(new GitHubStrategy({
+  clientID: process.env.GITHUB_CLIENT_ID,
+  clientSecret: process.env.GITHUB_CLIENT_SECRET,
+  callbackURL: `${process.env.APP_URL}/api/v1/auth/github/callback`,
+  scope: ['user:email'],
+}, (accessToken, refreshToken, profile, done) => handleOAuthProfile('github', profile, done)));
+
+if (on('FACEBOOK_APP_ID')) passport.use(new FacebookStrategy({
+  clientID: process.env.FACEBOOK_APP_ID,
+  clientSecret: process.env.FACEBOOK_APP_SECRET,
+  callbackURL: `${process.env.APP_URL}/api/v1/auth/facebook/callback`,
+  profileFields: ['id', 'emails', 'name', 'photos'],
+}, (accessToken, refreshToken, profile, done) => handleOAuthProfile('facebook', profile, done)));
+
+passport.enabledProviders = [
+  on('GOOGLE_CLIENT_ID') && 'google', on('GITHUB_CLIENT_ID') && 'github', on('FACEBOOK_APP_ID') && 'facebook',
+].filter(Boolean);
 
 module.exports = passport;

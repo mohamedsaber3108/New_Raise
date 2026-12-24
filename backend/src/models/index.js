@@ -23,6 +23,7 @@ const FeatureFlag = require('./FeatureFlag');
 const ActivityLog = require('./ActivityLog');
 const EmailTemplate = require('./EmailTemplate');
 const ContentPage = require('./ContentPage');
+const Application = require('./Application');
 
 // ===== Associations =====
 
@@ -64,6 +65,8 @@ SessionRegistration.belongsTo(ProgramSession, { foreignKey: 'session_id', as: 's
 TicketProduct.hasMany(Order, { foreignKey: 'ticket_product_id', as: 'orders' });
 Order.belongsTo(TicketProduct, { foreignKey: 'ticket_product_id', as: 'ticketProduct' });
 
+ActivityLog.belongsTo(Admin, { foreignKey: 'admin_id', as: 'admin', constraints: false });
+
 // Company ↔ MeetingRequest
 Company.hasMany(MeetingRequest, { foreignKey: 'requester_company_id', as: 'sentMeetings' });
 Company.hasMany(MeetingRequest, { foreignKey: 'target_company_id', as: 'receivedMeetings' });
@@ -73,5 +76,5 @@ module.exports = {
   Speaker, Track, ProgramSession, SessionRegistration,
   Company, TicketProduct, Order, DiscountCode, MeetingRequest,
   NewsPost, FAQ, Notification, Media,
-  Setting, FeatureFlag, ActivityLog, EmailTemplate, ContentPage,
+  Setting, FeatureFlag, ActivityLog, EmailTemplate, ContentPage, Application,
 };

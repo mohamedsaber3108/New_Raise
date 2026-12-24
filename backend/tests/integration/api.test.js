@@ -20,7 +20,7 @@ beforeAll(async () => {
     role: 'attendee', status: 'active', email_verified: true,
   });
   userToken  = generateAccessToken({ id: testUser.id, uuid: testUser.uuid, email: testUser.email, role: testUser.role });
-  adminToken = generateAdminToken({ id: 999, email: 'admin@raise.com', role: 'super_admin' });
+  adminToken = generateAdminToken({ id: 1, email: 'admin@raise.com', role: 'super_admin' });
 });
 
 // ─── Speakers ─────────────────────────────────────────────────────────────────
@@ -147,11 +147,13 @@ describe('Tickets API', () => {
     expect(res.body.data.id).toBe(productId);
   });
 
+  const validCode = `TEST${Date.now()}`;
   it('POST /tickets/validate-discount validates discount code', async () => {
-    await DiscountCode.create({ id: uuidv4(), code: 'TESTVALID', discount_percent: 15, is_active: true });
+    await DiscountCode.create({ id: uuidv4(), code: validCode, discount_percent: 15, is_active: true });
     const res = await request(app)
       .post('/api/v1/tickets/validate-discount')
-      .send({ code: 'TESTVALID', ticket_product_id: productId });
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ code: validCode, ticket_product_id: productId });
     expect(res.status).toBe(200);
     expect(res.body.data.valid).toBe(true);
   });
@@ -159,6 +161,7 @@ describe('Tickets API', () => {
   it('POST /tickets/validate-discount rejects invalid code', async () => {
     const res = await request(app)
       .post('/api/v1/tickets/validate-discount')
+      .set('Authorization', `Bearer ${userToken}`)
       .send({ code: 'BADCODE', ticket_product_id: productId });
     expect(res.status).toBe(400);
   });

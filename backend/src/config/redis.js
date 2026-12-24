@@ -7,6 +7,7 @@ let client = null;
 const connectRedis = async () => {
   client = createClient({
     socket: { host: process.env.REDIS_HOST || '127.0.0.1', port: parseInt(process.env.REDIS_PORT) || 6379 },
+    database: parseInt(process.env.REDIS_DB) || 0,
     ...(process.env.REDIS_PASSWORD && { password: process.env.REDIS_PASSWORD }),
   });
 

@@ -35,6 +35,10 @@ router.get('/verify-email/:token', auth.verifyEmail);
 router.post('/resend-verification', authLimiter, validate(Joi.object({ email: Joi.string().email().required() })), auth.resendVerification);
 
 // OAuth routes
+router.get('/providers', (req, res) => res.json({ success: true, data: passport.enabledProviders }));
+router.use(['/google', '/github', '/facebook'], (req, res, next) =>
+  (passport.enabledProviders.includes(req.baseUrl.split('/').pop())
+    ? next() : res.status(404).json({ success: false, message: 'This sign-in method is not available' })));
 router.get('/google', passport.authenticate('google', { scope: ['profile', 'email'], session: false }));
 router.get('/google/callback', passport.authenticate('google', { failureRedirect: '/auth?error=failed', session: false }), auth.oauthCallback('google'));
 

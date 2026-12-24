@@ -1,5 +1,5 @@
 // backend/src/app.js
-require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
+require('dotenv').config();
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -17,6 +17,9 @@ const { errorHandler, notFound } = require('./middleware/errorHandler');
 const logger = require('./utils/logger');
 
 const app = express();
+
+// Behind Nginx: use the visitor's IP, otherwise every visitor shares one rate limit.
+app.set('trust proxy', 1);
 
 // ===== Security Headers =====
 app.use(helmet({
@@ -91,8 +94,8 @@ app.get('/api/v1/health', async (req, res) => {
 
 // ===== Swagger Docs =====
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  customSiteTitle: 'RAISE API Documentation',
-  customCss: '.swagger-ui .topbar { background-color: #FF6B35; }',
+  customSiteTitle: `${require('./config/brand').name} API`,
+  customCss: '.swagger-ui .topbar { background-color: #F69443; }',
 }));
 
 // ===== API Routes =====

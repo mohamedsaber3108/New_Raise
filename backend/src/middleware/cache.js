@@ -2,11 +2,13 @@
 const { getRedis } = require('../config/redis');
 const logger = require('../utils/logger');
 
+const PREFIX = `${process.env.REDIS_PREFIX || 'raisee'}:cache:`;
+
 const cache = (ttlSeconds = 300) => async (req, res, next) => {
   if (req.method !== 'GET') return next();
 
   try {
-    const key = `cache:${req.originalUrl}`;
+    const key = `${PREFIX}${req.originalUrl}`;
     const redis = getRedis();
     const cached = await redis.get(key);
 
@@ -17,7 +19,7 @@ const cache = (ttlSeconds = 300) => async (req, res, next) => {
     const originalJson = res.json.bind(res);
     res.json = async (data) => {
       try {
-        await redis.setEx(key, ttlSeconds, JSON.stringify(data));
+        if (res.statusCode < 400) await redis.setEx(key, ttlSeconds, JSON.stringify(data));
       } catch (err) {
         logger.warn(`Cache set failed: ${err.message}`);
       }
@@ -33,7 +35,7 @@ const cache = (ttlSeconds = 300) => async (req, res, next) => {
 const clearCache = async (pattern) => {
   try {
     const redis = getRedis();
-    const keys = await redis.keys(`cache:${pattern}*`);
+    const keys = await redis.keys(`${PREFIX}${pattern}*`);
     if (keys.length > 0) await redis.del(keys);
   } catch (err) {
     logger.warn(`Cache clear failed: ${err.message}`);

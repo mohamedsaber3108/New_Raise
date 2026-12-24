@@ -3,9 +3,12 @@ const Bull = require('bull');
 const logger = require('../utils/logger');
 
 const redisConfig = {
+  // Own key prefix, so another app on the same Redis can never pick up our jobs.
+  prefix: process.env.REDIS_PREFIX || 'raisee',
   redis: {
     host: process.env.REDIS_HOST || '127.0.0.1',
     port: parseInt(process.env.REDIS_PORT) || 6379,
+    db: parseInt(process.env.REDIS_DB) || 0,
     ...(process.env.REDIS_PASSWORD && { password: process.env.REDIS_PASSWORD }),
   },
 };
