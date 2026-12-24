@@ -105,8 +105,8 @@ npm run db:seed       # Seeds super admin + ticket products + sample data
 ```
 
 **Seeded credentials:**
-- Admin Panel: `superadmin@raise.com` / `Admin@RAISE2024!`
-- Demo User: `demo@raise.com` / `Demo@12345!`
+- Admin Panel: `superadmin@raise.com` / `[REDACTED - rotate before deployment]`
+- Demo User: `demo@raise.com` / `[REDACTED - rotate before deployment]`
 
 > Change the super admin password after first login!
 
@@ -217,7 +217,7 @@ curl https://yourdomain.com/api/v1/speakers
 
 # 5. Admin panel
 # Open in browser: https://yourdomain.com/admin/login
-# Login: superadmin@raise.com / Admin@RAISE2024!
+# Login: superadmin@raise.com / [REDACTED - rotate before deployment]
 
 # 6. PM2 status
 pm2 status

@@ -41,10 +41,10 @@ npm run dev
 
 | Role        | Email                    | Password          |
 |-------------|--------------------------|-------------------|
-| Super Admin | superadmin@gmail.com     | SuperAdmin@2025!  |
-| Admin       | admin@gmail.com          | Admin@2025!       |
+| Super Admin | superadmin@gmail.com     | [REDACTED - rotate before deployment]  |
+| Admin       | admin@gmail.com          | [REDACTED - rotate before deployment]       |
 | Moderator   | moderator@gmail.com      | Moderator@2025!   |
-| User        | user@gmail.com           | User@2025!        |
+| User        | user@gmail.com           | [REDACTED - rotate before deployment]        |
 
 > **Change all passwords immediately after first deployment.**
 

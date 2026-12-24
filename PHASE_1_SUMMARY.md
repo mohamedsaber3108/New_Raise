@@ -158,8 +158,8 @@ deploy/
 ---
 
 ## 🔑 Seeded Credentials
-- **Super Admin**: `superadmin@raise.com` / `Admin@RAISE2024!`
-- **Demo User**: `demo@raise.com` / `Demo@12345!`
+- **Super Admin**: `superadmin@raise.com` / `[REDACTED - rotate before deployment]`
+- **Demo User**: `demo@raise.com` / `[REDACTED - rotate before deployment]`
 
 ---
 

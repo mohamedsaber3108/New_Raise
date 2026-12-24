@@ -99,13 +99,13 @@ curl -o /dev/null -w "%{http_code}" https://yourdomain.com/api/docs
 # Auth smoke test
 curl -s -X POST https://yourdomain.com/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"user@gmail.com","password":"User@2025!"}' | python3 -m json.tool
+  -d '{"email":"user@gmail.com","password":"[REDACTED - rotate before deployment]"}' | python3 -m json.tool
 # Expected: HTTP 200 + accessToken
 
 # Admin smoke test
 curl -s -X POST https://yourdomain.com/api/v1/admin/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@gmail.com","password":"Admin@2025!"}' | python3 -m json.tool
+  -d '{"email":"admin@gmail.com","password":"[REDACTED - rotate before deployment]"}' | python3 -m json.tool
 # Expected: HTTP 200 + token
 
 # PM2 status
@@ -122,10 +122,10 @@ sudo nginx -t && sudo systemctl status nginx
 
 | Role        | Email                | Password          |
 |-------------|----------------------|-------------------|
-| Super Admin | superadmin@gmail.com | SuperAdmin@2025!  |
-| Admin       | admin@gmail.com      | Admin@2025!       |
+| Super Admin | superadmin@gmail.com | [REDACTED - rotate before deployment]  |
+| Admin       | admin@gmail.com      | [REDACTED - rotate before deployment]       |
 | Moderator   | moderator@gmail.com  | Moderator@2025!   |
-| User        | user@gmail.com       | User@2025!        |
+| User        | user@gmail.com       | [REDACTED - rotate before deployment]        |
 
 > Change all passwords immediately after first login in production.
 
