@@ -23,7 +23,9 @@ const SailHero = () => {
   const { L, lang, localePath } = useLanguage();
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [mode, setMode] = useState<"fallback" | "live" | "still">("fallback");
+  // Start in the final layout when the 3D scene is likely to run, so the text does not jump when it loads.
+  const [mode, setMode] = useState<"fallback" | "live" | "still">(() =>
+    typeof window !== "undefined" && "WebGLRenderingContext" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "live" : "fallback");
   const [stage, setStage] = useState(0);
 
   useEffect(() => {
@@ -41,7 +43,8 @@ const SailHero = () => {
         if (cancelled) return;
         scene = new SailScene(cv, lang === "ar") as Scene;
       } catch {
-        return; // no WebGL: keep the picture
+        setMode("fallback"); // no WebGL: keep the picture
+        return;
       }
       const s = scene;
       if (reduce) {

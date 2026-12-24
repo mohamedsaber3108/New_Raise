@@ -1,3 +1,5 @@
+> **Legacy document (old RAISE project).** Kept for history only. Do not use it for deployment: use `deploy/DEPLOY.md`. Credentials mentioned here were redacted and must never be reused.
+
 # RAISE Experience Hub — Phase 1 Summary
 **Database & Models + Backend Core + Admin Backend + Project APIs + Deploy Files**
 

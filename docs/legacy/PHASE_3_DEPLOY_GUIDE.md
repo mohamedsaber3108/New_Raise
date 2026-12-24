@@ -1,3 +1,5 @@
+> **Legacy document (old RAISE project).** Kept for history only. Do not use it for deployment: use `deploy/DEPLOY.md`. Credentials mentioned here were redacted and must never be reused.
+
 # RAISE Experience Hub — Phase 3: Go Live on AWS
 **Server:** EC2 Ubuntu 22.04 — `34.228.69.89`
 **Stack:** Node.js v20 + MySQL (RDS) + Redis (EC2) + Nginx + PM2 + Let's Encrypt

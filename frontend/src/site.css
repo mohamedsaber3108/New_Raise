@@ -12,6 +12,7 @@
   --paper: #f2f4f1;
   --orange-c: #f69443;
   --red-c: #cc4127;
+  --red-t: #b8381f;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 .site {
@@ -19,6 +20,7 @@
   --paper: #f2f4f1;
   --orange-c: #f69443;
   --red-c: #cc4127;
+  --red-t: #b8381f;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --line: color-mix(in srgb, currentColor 22%, transparent);
   background: var(--ink);
@@ -153,8 +155,9 @@ html[lang="en"] .site h1, html[lang="en"] .site h2, html[lang="en"] .site .displ
 @media (min-width: 62rem) { .tracks { grid-template-columns: 1fr 1fr; align-items: start; } }
 .tracks ol { list-style: none; padding: 0; border-top: 1px solid var(--line); }
 .tracks li button { display: flex; width: 100%; justify-content: space-between; gap: 1rem; align-items: center; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 1rem 0; font: inherit; font-size: clamp(1.2rem, 2.6vw, 1.7rem); font-weight: 600; text-align: start; color: inherit; cursor: pointer; transition: padding 0.4s var(--ease), color 0.2s; }
-.tracks li button:hover, .tracks li button[aria-pressed="true"] { padding-inline-start: 1rem; color: var(--red-c); }
-.tracks li button .n { font-size: 0.9rem; opacity: 0.55; font-variant-numeric: tabular-nums; }
+.tracks li button:hover, .tracks li button[aria-pressed="true"] { padding-inline-start: 1rem; color: var(--red-t); }
+.tracks li button:hover .n, .tracks li button[aria-pressed="true"] .n { opacity: 1; }
+.tracks li button .n { font-size: 0.9rem; opacity: 0.8; font-variant-numeric: tabular-nums; }
 .pick { position: sticky; top: 6rem; }
 .tri { aspect-ratio: 1 / 0.9; width: min(100%, 32rem); margin-inline: auto; position: relative; }
 .tri img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
@@ -257,7 +260,7 @@ html:not(.motion) .interlock .a, html:not(.motion) .interlock .b { transform: no
 .site textarea { min-height: 8rem; resize: vertical; }
 .site input[aria-invalid="true"], .site select[aria-invalid="true"], .site textarea[aria-invalid="true"] { border-color: var(--red-c); border-width: 2.5px; }
 .on-paper input[aria-invalid="true"], .on-paper textarea[aria-invalid="true"], .on-paper select[aria-invalid="true"] { border-color: var(--red-c); }
-.err { color: var(--red-c); font-weight: 600; font-size: 0.95rem; }
+.err { color: var(--red-t); font-weight: 600; font-size: 0.95rem; }
 .site:not(.x) .sec:not(.paper) .err, .ink .err { color: #ff8a6b; }
 .check { display: flex; gap: 0.75rem; align-items: flex-start; }
 .check input { width: 1.4rem; height: 1.4rem; margin-top: 0.2rem; accent-color: var(--red-c); flex: none; }

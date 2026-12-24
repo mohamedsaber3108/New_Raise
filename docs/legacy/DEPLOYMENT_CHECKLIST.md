@@ -1,3 +1,5 @@
+> **Legacy document (old RAISE project).** Kept for history only. Do not use it for deployment: use `deploy/DEPLOY.md`. Credentials mentioned here were redacted and must never be reused.
+
 # RAISE Experience Hub — Deployment Checklist
 
 Use this checklist every time you deploy to EC2. Work top to bottom. Do not skip steps.
