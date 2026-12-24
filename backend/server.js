@@ -1,5 +1,5 @@
 // backend/server.js
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const http = require('http');
 const { Server } = require('socket.io');
 const app = require('./src/app');

@@ -1,5 +1,5 @@
 // backend/src/app.js
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
