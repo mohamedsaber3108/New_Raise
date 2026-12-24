@@ -101,7 +101,8 @@ confirm() {
   [ -t 0 ] || die "confirmation needed but no terminal. Re-run with --yes."
   local a
   read -r -p "$1 [y/N] " a
-  case "$a" in y|Y|yes|YES) return 0 ;; *) die "cancelled by operator" ;; esac
+  a="$(printf '%s' "$a" | tr -d '[:space:][:cntrl:]' | tr '[:upper:]' '[:lower:]')"
+  case "$a" in y|yes) return 0 ;; *) die "cancelled by operator (you typed: '${a}'). Type y and Enter, or run again with --yes." ;; esac
 }
 
 # ask VAR "question" [default]. Uses the environment value if already set.
