@@ -11,8 +11,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Camera, ArrowLeft, Ticket, CalendarDays } from "lucide-react";
-import Navbar from "@/components/Navbar";
+import { Camera, ArrowLeft, Ticket } from "lucide-react";
+import Layout from "@/components/site/Layout";
 import api, { getApiError } from "@/lib/api";
 
 const Profile = () => {
@@ -75,16 +75,6 @@ const Profile = () => {
     enabled: !!user,
   });
 
-  const { data: sessions = [], isLoading: sessionsLoading } = useQuery({
-    queryKey: ["my-sessions"],
-    queryFn: async () => {
-      // Sessions registered by the user
-      const { data } = await api.get("/sessions?my=true");
-      return data.data || [];
-    },
-    enabled: !!user,
-  });
-
   const updateProfile = useMutation({
     mutationFn: async () => {
       await api.put("/users/me", { first_name: firstName, last_name: lastName, bio, phone, country });
@@ -120,22 +110,23 @@ const Profile = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="container mx-auto px-4 pt-24">
-          <Skeleton className="w-64 h-8 mb-4" />
-          <Skeleton className="w-full h-64" />
+      <Layout>
+        <div className="min-h-[60vh] bg-background text-foreground">
+          <div className="container mx-auto px-4 pt-10">
+            <Skeleton className="w-64 h-8 mb-4" />
+            <Skeleton className="w-full h-64" />
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   const initials = `${firstName?.charAt(0) || ""}${lastName?.charAt(0) || ""}`.toUpperCase() || "?";
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="container mx-auto px-4 pt-24 pb-16 max-w-4xl">
+    <Layout>
+    <div className="min-h-[60vh] bg-background text-foreground">
+      <div className="container mx-auto px-4 pt-10 pb-16 max-w-4xl">
         <Button variant="ghost" className="mb-6" onClick={() => navigate(-1)}>
           <ArrowLeft className="mr-2 h-4 w-4" /> Back
         </Button>
@@ -224,6 +215,7 @@ const Profile = () => {
         </div>
       </div>
     </div>
+    </Layout>
   );
 };
 

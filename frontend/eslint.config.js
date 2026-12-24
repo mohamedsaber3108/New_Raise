@@ -1,19 +1,22 @@
+import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import globals from "globals";
+import reactHooks from "eslint-plugin-react-hooks";
 
-export default [
+export default tseslint.config(
   { ignores: ["dist/**", "node_modules/**"] },
   {
     files: ["**/*.{ts,tsx}"],
-    languageOptions: {
-      parser: tseslint.parser,
-      parserOptions: {
-        ecmaVersion: "latest",
-        sourceType: "module",
-        ecmaFeatures: { jsx: true },
-      },
-      globals: globals.browser,
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: { globals: globals.browser },
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      // Admin screens and API helpers read untyped JSON from the server.
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
     },
-    rules: {},
   },
-];
+  // shadcn/ui generated files
+  { files: ["src/components/ui/**"], rules: { "@typescript-eslint/no-empty-object-type": "off", "@typescript-eslint/no-unused-vars": "off" } },
+);

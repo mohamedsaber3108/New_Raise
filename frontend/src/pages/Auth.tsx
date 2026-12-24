@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,8 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { useAuthContext } from "@/context/AuthContext";
 import { useEffect } from "react";
-import api, { getApiError } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import api, { getApiError, setAccessToken } from "@/lib/api";
 import { Chrome, Github, Facebook } from "lucide-react";
+import brand from "@/config/brand";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -21,6 +23,13 @@ const Auth = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { user, login, register } = useAuthContext();
+  // Only the sign-in methods the server has keys for are shown.
+  const { data: providers = [] } = useQuery({
+    queryKey: ["auth-providers"],
+    queryFn: async () => ((await api.get("/auth/providers")).data.data ?? []) as string[],
+    retry: false,
+  });
+  const icons: Record<string, typeof Chrome> = { google: Chrome, github: Github, facebook: Facebook };
 
   useEffect(() => {
     if (user) navigate("/profile");
@@ -31,12 +40,12 @@ const Auth = () => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
     if (token) {
-      const { setAccessToken } = require("@/lib/api");
       setAccessToken(token);
       navigate("/profile");
     }
     const error = params.get("error");
     if (error) toast({ title: "OAuth failed", description: "Please try again.", variant: "destructive" });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,7 +73,7 @@ const Auth = () => {
     }
   };
 
-  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1";
+  const apiBase = import.meta.env.VITE_API_URL || "/api/v1";
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -77,8 +86,8 @@ const Auth = () => {
             {forgotPassword
               ? "Enter your email to receive a reset link"
               : isLogin
-              ? "Welcome back to RAISE Summit"
-              : "Join RAISE Summit"}
+              ? "Welcome back to " + brand.name
+              : "Join " + brand.name}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -110,7 +119,18 @@ const Auth = () => {
             </Button>
           </form>
 
-          {/* OAuth buttons hidden — email/password only */}
+          {providers.filter((p) => icons[p]).length > 0 && (
+            <div className="mt-4 grid gap-2">
+              {providers.filter((p) => icons[p]).map((p) => {
+                const Icon = icons[p];
+                return (
+                  <Button key={p} variant="outline" asChild>
+                    <a href={`${apiBase}/auth/${p}`}><Icon className="h-4 w-4 mr-2" /> <span className="capitalize">{p}</span></a>
+                  </Button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="mt-4 text-center text-sm space-y-2">
             {!forgotPassword && (

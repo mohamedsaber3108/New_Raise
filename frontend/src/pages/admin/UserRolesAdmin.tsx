@@ -3,21 +3,16 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminApi, getApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Search } from "lucide-react";
+import { Trash2, Search } from "lucide-react";
 
 const roles = ["attendee","startup","investor","speaker","partner","moderator"];
 
 const UserRolesAdmin = () => {
-  const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [role, setRole] = useState("attendee");
-  const [userId, setUserId] = useState("");
   const { toast } = useToast();
   const qc = useQueryClient();
 

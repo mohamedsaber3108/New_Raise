@@ -1,51 +1,39 @@
-import { createContext, useContext, ReactNode } from "react";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { en } from "./translations/en";
-import { ar } from "./translations/ar";
-import type { Translations } from "./translations/en";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import type { Text } from "./text";
 
 type Lang = "en" | "ar";
-
-interface LanguageContextValue {
+interface Value {
   lang: Lang;
-  t: Translations;
+  /** Pick the current language out of a { en, ar } pair. */
+  L: (text: Text) => string;
   setLang: (lang: Lang) => void;
   localePath: (path: string) => string;
 }
 
-const LanguageContext = createContext<LanguageContextValue>({
-  lang: "en",
-  t: en,
-  setLang: () => {},
-  localePath: (p) => p,
-});
-
-const translations: Record<Lang, Translations> = { en, ar };
+const LanguageContext = createContext<Value>({ lang: "en", L: (t) => t.en, setLang: () => {}, localePath: (p) => `/en${p}` });
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const { lang: paramLang } = useParams<{ lang?: string }>();
+  const { lang: param } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname, search } = useLocation();
+  const lang: Lang = param === "ar" ? "ar" : "en";
 
-  const lang: Lang = paramLang === "ar" ? "ar" : "en";
-  const t = translations[lang];
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    try { localStorage.setItem("lang", lang); } catch { /* private mode */ }
+    return () => { root.lang = "en"; root.dir = "ltr"; };
+  }, [lang]);
 
-  const setLang = (newLang: Lang) => {
-    const currentPath = location.pathname;
-    // Strip current lang prefix
-    const stripped = currentPath.replace(/^\/(en|ar)/, "") || "/";
-    navigate(`/${newLang}${stripped === "/" ? "" : stripped}`);
+  const value: Value = {
+    lang,
+    L: (t) => t[lang],
+    setLang: (next) => navigate(`/${next}${pathname.replace(/^\/[^/]+/, "")}${search}`),
+    localePath: (path) => `/${lang}${path === "/" ? "" : path}`,
   };
-
-  const localePath = (path: string) => `/${lang}${path === "/" ? "" : path}`;
-
-  return (
-    <LanguageContext.Provider value={{ lang, t, setLang, localePath }}>
-      <div dir={t.dir} lang={lang}>
-        {children}
-      </div>
-    </LanguageContext.Provider>
-  );
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 };
 
 export const useLanguage = () => useContext(LanguageContext);

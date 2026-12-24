@@ -12,8 +12,9 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import TicketSalesSwitch from "@/components/admin/TicketSalesSwitch";
 
-const empty = { name: "", name_ar: "", description: "", tier: "general", price_cents: 0, early_bird_price_cents: 0, capacity: 500, currency: "USD", is_active: true };
+const empty = { name: "", name_ar: "", description: "", tier: "visitor", price_cents: 0, price_local_cents: null, early_bird_price_cents: 0, capacity: 500, currency: "USD", is_active: true };
 
 const TicketsAdmin = () => {
   const [open, setOpen] = useState(false);
@@ -49,6 +50,7 @@ const TicketsAdmin = () => {
 
   return (
     <div className="space-y-4">
+      <TicketSalesSwitch />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Ticket Products</h1>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setEditing(null); setForm(empty); } }}>
@@ -67,12 +69,13 @@ const TicketsAdmin = () => {
                 <Select value={form.tier} onValueChange={(v) => set("tier", v)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {["explorer","professional","investor","startup","vip","general"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                    {["student","visitor","business","vip","general"].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1"><Label>Price (cents)</Label><Input type="number" min={0} value={form.price_cents} onChange={(e) => set("price_cents", +e.target.value)} /></div>
+                <div className="space-y-1"><Label>Egypt / resident price (EGP piastres)</Label><Input type="number" min={0} value={form.price_local_cents ?? ""} onChange={(e) => set("price_local_cents", e.target.value === "" ? null : +e.target.value)} /></div>
                 <div className="space-y-1"><Label>Early Bird (cents)</Label><Input type="number" min={0} value={form.early_bird_price_cents} onChange={(e) => set("early_bird_price_cents", +e.target.value)} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">

@@ -1,246 +1,131 @@
-// src/components/StripeCheckout.tsx
-// Handles full Stripe payment flow: create PaymentIntent → collect card → confirm.
+// Card payment for a pass: create the order, collect the card with Stripe, confirm.
+// Loaded on demand, only after sales are open and the visitor presses Buy, so Stripe never weighs on the first page load.
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAuthContext } from "@/context/AuthContext";
+import { useLanguage } from "@/i18n";
+import { f, tpl } from "@/content/forms";
+import { t2 } from "@/i18n/text";
 import api, { getApiError } from "@/lib/api";
-import { Lock, Ticket } from "lucide-react";
+import { money, priceOf, type Pricing, type TicketProduct } from "@/lib/tickets";
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "");
-
-interface TicketProduct {
-  id: string;
-  name: string;
-  tier: string;
-  price_cents: number;
-  early_bird_price_cents?: number;
-  currency: string;
-}
+const secured = t2("Secured by Stripe. Your card details never reach our servers.", "الدفع مؤمَّن عبر Stripe، وبيانات بطاقتك لا تصل إلى خوادمنا.");
+const unavailable = t2("Card payment is not set up yet. Please reserve a pass instead.", "الدفع بالبطاقة غير مفعّل بعد. فضلاً احجز تذكرتك بدلاً من ذلك.");
 
 interface Props {
   product: TicketProduct | null;
+  pricing: Pricing;
   open: boolean;
   onClose: () => void;
   onSuccess: (orderId: string) => void;
 }
 
-// Inner form rendered inside <Elements> provider
-const CheckoutForm = ({
-  product,
-  clientSecret,
-  orderId,
-  onSuccess,
-  onClose,
-}: {
-  product: TicketProduct;
-  clientSecret: string;
-  orderId: string;
-  onSuccess: (orderId: string) => void;
-  onClose: () => void;
-}) => {
+const CheckoutForm = ({ amount, orderId, onSuccess, onClose }: { amount: string; orderId: string; onSuccess: (id: string) => void; onClose: () => void }) => {
   const stripe = useStripe();
   const elements = useElements();
   const { toast } = useToast();
+  const { L } = useLanguage();
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!stripe || !elements) return;
     setLoading(true);
-
-    const { error, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      redirect: "if_required",
-    });
-
+    const { error, paymentIntent } = await stripe.confirmPayment({ elements, redirect: "if_required" });
+    setLoading(false);
     if (error) {
-      toast({ title: "Payment failed", description: error.message, variant: "destructive" });
-      setLoading(false);
+      toast({ title: L(f.paymentFailed), description: error.message, variant: "destructive" });
       return;
     }
-
-    if (paymentIntent?.status === "succeeded") {
-      toast({ title: "🎉 Payment successful!", description: "Your ticket has been confirmed." });
-      onSuccess(orderId);
-    }
-
-    setLoading(false);
+    if (paymentIntent?.status === "succeeded") onSuccess(orderId);
   };
 
-  const price = product.early_bird_price_cents || product.price_cents;
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="bg-muted rounded-lg p-4">
-        <div className="flex items-center gap-3">
-          <Ticket className="h-5 w-5 text-muted-foreground" />
-          <div>
-            <p className="font-medium">{product.name}</p>
-            <p className="text-sm text-muted-foreground capitalize">{product.tier} pass</p>
-          </div>
-          <div className="ml-auto font-bold">${(price / 100).toFixed(2)}</div>
-        </div>
-      </div>
-
+    <form onSubmit={submit} className="space-y-4">
       <PaymentElement />
-
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Lock className="h-3 w-3" />
-        <span>Secured by Stripe. Your card info is never stored on our servers.</span>
-      </div>
-
+      <p className="text-xs text-muted-foreground">{L(secured)}</p>
       <div className="flex gap-3">
-        <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={loading}>
-          Cancel
-        </Button>
-        <Button type="submit" className="flex-1" disabled={loading || !stripe}>
-          {loading ? "Processing..." : `Pay $${(price / 100).toFixed(2)}`}
-        </Button>
+        <button type="button" className="btn line" onClick={onClose} disabled={loading}>{L(f.cancel)}</button>
+        <button type="submit" className="btn" disabled={loading || !stripe}>{loading ? L(f.sending) : tpl(L(f.pay), { amount })}</button>
       </div>
     </form>
   );
 };
 
-const StripeCheckout = ({ product, open, onClose, onSuccess }: Props) => {
+const StripeCheckout = ({ product, pricing, open, onClose, onSuccess }: Props) => {
   const { user } = useAuthContext();
   const { toast } = useToast();
-  const [discountCode, setDiscountCode] = useState("");
-  const [discountInfo, setDiscountInfo] = useState<{ discount_cents: number; code: string } | null>(null);
-  const [checkingDiscount, setCheckingDiscount] = useState(false);
+  const { L, lang } = useLanguage();
+  const [code, setCode] = useState("");
+  const [discount, setDiscount] = useState<{ code: string; cents: number } | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
-  const [creatingOrder, setCreatingOrder] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const handleApplyDiscount = async () => {
-    if (!product || !discountCode.trim()) return;
-    setCheckingDiscount(true);
-    try {
-      const { data } = await api.post("/tickets/validate-discount", {
-        code: discountCode.trim(),
-        product_id: product.id,
-      });
-      setDiscountInfo(data.data);
-      toast({ title: "Discount applied!", description: `You saved $${(data.data.discount_cents / 100).toFixed(2)}` });
-    } catch (err) {
-      toast({ title: "Invalid code", description: getApiError(err), variant: "destructive" });
-    } finally {
-      setCheckingDiscount(false);
-    }
-  };
-
-  const handleProceedToPayment = async () => {
-    if (!product) return;
-    setCreatingOrder(true);
-    try {
-      const { data } = await api.post("/tickets/orders", {
-        product_id: product.id,
-        quantity: 1,
-        discount_code: discountInfo?.code || undefined,
-      });
-      setClientSecret(data.data.clientSecret);
-      setOrderId(data.data.orderId);
-    } catch (err) {
-      toast({ title: "Could not create order", description: getApiError(err), variant: "destructive" });
-    } finally {
-      setCreatingOrder(false);
-    }
-  };
-
-  const handleClose = () => {
-    setClientSecret(null);
-    setOrderId(null);
-    setDiscountCode("");
-    setDiscountInfo(null);
-    onClose();
-  };
+  const key = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
+  const stripePromise = useMemo(() => (key ? loadStripe(key) : null), [key]);
 
   if (!product) return null;
+  const price = priceOf(product, pricing);
+  if (!price) return null;
+  const name = lang === "ar" && product.name_ar ? product.name_ar : product.name;
+  const total = Math.max(0, price.cents - (discount?.cents ?? 0));
+  const fmt = (c: number) => money(c, price.currency, lang);
 
-  const price = product.early_bird_price_cents || product.price_cents;
-  const finalPrice = Math.max(0, price - (discountInfo?.discount_cents || 0));
+  const reset = () => { setClientSecret(null); setOrderId(null); setCode(""); setDiscount(null); onClose(); };
+
+  const applyCode = async () => {
+    if (!code.trim()) return;
+    setBusy(true);
+    try {
+      const { data } = await api.post("/tickets/validate-discount", { code: code.trim(), ticket_product_id: product.id, pricing });
+      setDiscount({ code: code.trim(), cents: data.data.discount_amount_cents as number });
+    } catch (err) {
+      toast({ title: getApiError(err), variant: "destructive" });
+    } finally { setBusy(false); }
+  };
+
+  const createOrder = async () => {
+    setBusy(true);
+    try {
+      const { data } = await api.post("/tickets/orders", { ticket_product_id: product.id, pricing, quantity: 1, discount_code: discount?.code });
+      const d = data.data as { orderId: string; requiresPayment: boolean; clientSecret: string | null };
+      if (!d.requiresPayment) { reset(); onSuccess(d.orderId); return; }
+      setClientSecret(d.clientSecret);
+      setOrderId(d.orderId);
+    } catch (err) {
+      toast({ title: getApiError(err), variant: "destructive" });
+    } finally { setBusy(false); }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) reset(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Complete Your Purchase</DialogTitle>
+          <DialogTitle>{L(f.checkoutTitle)}</DialogTitle>
+          <DialogDescription>{name}: {fmt(price.cents)}</DialogDescription>
         </DialogHeader>
 
-        {!clientSecret ? (
-          // Step 1: Discount code + confirm
+        {!stripePromise ? (
+          <p>{L(unavailable)}</p>
+        ) : !clientSecret ? (
           <div className="space-y-4">
-            <div className="bg-muted rounded-lg p-4">
-              <div className="flex justify-between">
-                <span className="font-medium">{product.name}</span>
-                <span className="font-bold">${(price / 100).toFixed(2)}</span>
-              </div>
-              {discountInfo && (
-                <div className="flex justify-between text-sm text-green-600 mt-1">
-                  <span>Discount ({discountInfo.code})</span>
-                  <span>-${(discountInfo.discount_cents / 100).toFixed(2)}</span>
-                </div>
-              )}
-              {discountInfo && (
-                <div className="flex justify-between font-bold border-t mt-2 pt-2">
-                  <span>Total</span>
-                  <span>${(finalPrice / 100).toFixed(2)}</span>
-                </div>
-              )}
-            </div>
-
-            {!user && (
-              <p className="text-sm text-muted-foreground bg-muted p-3 rounded-lg">
-                Please <a href="/auth" className="underline text-foreground">sign in</a> to purchase a ticket.
-              </p>
-            )}
-
+            {discount && <p className="text-sm">{L(f.total)}: {fmt(total)}</p>}
+            {!user && <p className="text-sm">{L(f.signInToBuy)} <Link className="underline" to="/auth">{L({ en: "Sign in", ar: "تسجيل الدخول" })}</Link></p>}
             <div className="flex gap-2">
-              <Input
-                placeholder="Discount code (optional)"
-                value={discountCode}
-                onChange={(e) => setDiscountCode(e.target.value)}
-                disabled={!!discountInfo}
-              />
-              <Button
-                variant="outline"
-                onClick={handleApplyDiscount}
-                disabled={checkingDiscount || !!discountInfo || !discountCode.trim()}
-              >
-                {checkingDiscount ? "..." : discountInfo ? "✓" : "Apply"}
-              </Button>
+              <input className="flex-1 border rounded-md px-3 py-2 bg-background text-foreground" aria-label={L(f.discountCode)} placeholder={L(f.discountCode)} value={code} disabled={!!discount} onChange={(e) => setCode(e.target.value)} />
+              <button type="button" className="btn line small" onClick={applyCode} disabled={busy || !!discount || !code.trim()}>{L(f.apply)}</button>
             </div>
-
-            <Button
-              className="w-full"
-              onClick={handleProceedToPayment}
-              disabled={creatingOrder || !user}
-            >
-              {creatingOrder ? "Creating order..." : finalPrice === 0 ? "Get Free Ticket" : `Pay $${(finalPrice / 100).toFixed(2)}`}
-            </Button>
+            <button type="button" className="btn" onClick={createOrder} disabled={busy || !user}>{tpl(L(f.pay), { amount: fmt(total) })}</button>
           </div>
         ) : (
-          // Step 2: Stripe payment form
-          <Elements
-            stripe={stripePromise}
-            options={{
-              clientSecret,
-              appearance: { theme: "stripe", variables: { colorPrimary: "#FF6B35" } },
-            }}
-          >
-            <CheckoutForm
-              product={product}
-              clientSecret={clientSecret}
-              orderId={orderId!}
-              onSuccess={(id) => { handleClose(); onSuccess(id); }}
-              onClose={handleClose}
-            />
+          <Elements stripe={stripePromise} options={{ clientSecret, appearance: { theme: "stripe", variables: { colorPrimary: "#CC4127" } } }}>
+            <CheckoutForm amount={fmt(total)} orderId={orderId!} onSuccess={(id) => { reset(); onSuccess(id); }} onClose={reset} />
           </Elements>
         )}
       </DialogContent>
