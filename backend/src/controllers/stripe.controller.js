@@ -6,7 +6,9 @@ const { Order, TicketProduct, User } = require('../models');
 const emailService = require('../services/email.service');
 const logger = require('../utils/logger');
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+const stripe = process.env.STRIPE_SECRET_KEY && process.env.STRIPE_SECRET_KEY !== 'placeholder'
+  ? new Stripe(process.env.STRIPE_SECRET_KEY)
+  : null;
 
 /**
  * POST /api/v1/stripe/webhook

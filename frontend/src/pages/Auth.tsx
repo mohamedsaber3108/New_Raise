@@ -110,25 +110,7 @@ const Auth = () => {
             </Button>
           </form>
 
-          {!forgotPassword && (
-            <>
-              <div className="relative my-4">
-                <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-                <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground">Or continue with</span></div>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <a href={`${apiBase}/auth/google`}>
-                  <Button variant="outline" className="w-full" type="button"><Chrome className="h-4 w-4" /></Button>
-                </a>
-                <a href={`${apiBase}/auth/github`}>
-                  <Button variant="outline" className="w-full" type="button"><Github className="h-4 w-4" /></Button>
-                </a>
-                <a href={`${apiBase}/auth/facebook`}>
-                  <Button variant="outline" className="w-full" type="button"><Facebook className="h-4 w-4" /></Button>
-                </a>
-              </div>
-            </>
-          )}
+          {/* OAuth buttons hidden — email/password only */}
 
           <div className="mt-4 text-center text-sm space-y-2">
             {!forgotPassword && (

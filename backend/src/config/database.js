@@ -11,20 +11,12 @@ const sequelize = new Sequelize(
   {
     host: isTest ? process.env.TEST_DB_HOST : process.env.DB_HOST,
     port: isTest ? process.env.TEST_DB_PORT : process.env.DB_PORT,
-    dialect: 'mysql',
+    dialect: 'postgres',
     pool: { min: 2, max: 10, acquire: 30000, idle: 10000 },
     logging: process.env.NODE_ENV === 'development' ? (msg) => logger.debug(msg) : false,
     define: {
-      charset: 'utf8mb4',
-      collate: 'utf8mb4_unicode_ci',
       underscored: true,
       timestamps: true,
-    },
-    dialectOptions: {
-      charset: 'utf8mb4',
-      ...(process.env.NODE_ENV === 'production' && {
-        ssl: { require: true, rejectUnauthorized: false },
-      }),
     },
   }
 );
