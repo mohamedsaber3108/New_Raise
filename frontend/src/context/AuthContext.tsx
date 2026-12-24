@@ -4,7 +4,7 @@
 // Exposes user, loading, isAdmin, login, register, logout helpers.
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import api, { setAccessToken, clearAccessToken, getApiError } from '@/lib/api';
+import api, { setAccessToken, clearAccessToken } from '@/lib/api';
 
 export interface AuthUser {
   id: string;
@@ -75,7 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const logout = useCallback(async () => {
-    try { await api.post('/auth/logout'); } catch {}
+    try { await api.post('/auth/logout'); } catch { /* signing out locally anyway */ }
     clearAccessToken();
     setUser(null);
   }, []);

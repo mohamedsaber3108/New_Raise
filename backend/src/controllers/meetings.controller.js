@@ -52,7 +52,7 @@ const create = async (req, res, next) => {
       type: 'meetingRequest', to: target.email,
       data: {
         requesterName: `${req.user.first_name} ${req.user.last_name}`,
-        requesterCompany: 'RAISE Participant',
+        requesterCompany: `${require('../config/brand').name} participant`,
         message,
         dashboardUrl: `${process.env.FRONTEND_URL}/dashboard/meetings`,
       },

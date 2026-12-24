@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { adminApi } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mic2, CalendarDays, Building2, Ticket, Users, DollarSign } from "lucide-react";
+import { Mic2, Building2, Ticket, Users, DollarSign } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
 
 const StatCard = ({ title, value, icon: Icon, loading }: { title: string; value: string | number; icon: any; loading: boolean }) => (

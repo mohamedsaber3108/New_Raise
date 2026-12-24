@@ -17,5 +17,6 @@ router.use('/content-pages',  require('./content-pages.routes'));
 router.use('/settings',       require('./settings.routes'));
 router.use('/admin',          require('./admin.routes'));
 router.use('/stripe',         require('./stripe.routes'));
+router.use('/applications',   require('./applications.routes'));
 
 module.exports = router;

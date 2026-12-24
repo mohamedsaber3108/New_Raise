@@ -1,23 +1,31 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import Layout from "@/components/site/Layout";
+import Seo from "@/components/site/Seo";
+import { useLanguage } from "@/i18n";
+import { f } from "@/content/forms";
+import { ui } from "@/content/site";
+import { img } from "@/content/images";
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
-
+  const { L, localePath } = useLanguage();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
-    </div>
+    <Layout>
+      <Seo title={f.notFoundTitle} description={f.notFoundLead} noindex />
+      <section className="sec notfound">
+        <div className="wrap split">
+          <div>
+            <h1>404</h1>
+            <h2 style={{ marginTop: "1rem" }}>{L(f.notFoundTitle)}</h2>
+            <p className="lead" style={{ marginTop: "1rem" }}>{L(f.notFoundLead)}</p>
+            <div style={{ marginTop: "2rem", display: "flex", gap: "0.9rem", flexWrap: "wrap" }}>
+              <Link className="btn" to={localePath("/")}>{L(f.backHome)}</Link>
+              <Link className="btn line" to={localePath("/apply")}>{L(ui.apply)}</Link>
+            </div>
+          </div>
+          <div className="tri"><img src={img("felucca-sepia")} alt="" width={704} height={634} loading="lazy" decoding="async" /></div>
+        </div>
+      </section>
+    </Layout>
   );
 };
 

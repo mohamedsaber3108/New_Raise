@@ -1,2 +1,2 @@
 export { LanguageProvider, useLanguage } from "./LanguageContext";
-export type { Translations } from "./translations/en";
+export { t2, type Text } from "./text";

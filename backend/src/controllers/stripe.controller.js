@@ -3,10 +3,16 @@
 
 const Stripe = require('stripe');
 const { Order, TicketProduct, User } = require('../models');
-const emailService = require('../services/email.service');
+const { emailQueue } = require('../jobs/queue');
 const logger = require('../utils/logger');
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+// Created on first use: without a key the site still runs, only payments are off.
+let client;
+const getStripe = () => {
+  if (!process.env.STRIPE_SECRET_KEY) throw new Error('STRIPE_SECRET_KEY is not set');
+  client = client || new Stripe(process.env.STRIPE_SECRET_KEY);
+  return client;
+};
 
 /**
  * POST /api/v1/stripe/webhook
@@ -17,7 +23,7 @@ const handleWebhook = async (req, res) => {
   let event;
 
   try {
-    event = stripe.webhooks.constructEvent(
+    event = getStripe().webhooks.constructEvent(
       req.rawBody, // raw Buffer — set in app.js with verify callback
       sig,
       process.env.STRIPE_WEBHOOK_SECRET
@@ -49,15 +55,20 @@ const handleWebhook = async (req, res) => {
           await order.update({ status: 'paid' });
           logger.info(`Order ${order.id} confirmed via Stripe webhook`);
 
+          await order.ticketProduct.increment('sold_count', { by: order.quantity });
+
           // Send ticket confirmation email
           try {
-            await emailService.sendTicketConfirmation(order.user.email, {
-              userName: `${order.user.first_name} ${order.user.last_name}`,
-              ticketName: order.ticketProduct.name,
-              orderId: order.id,
-              qrCode: order.qr_code,
-              amount: (order.total_cents / 100).toFixed(2),
-              currency: order.currency,
+            await emailQueue.add({
+              type: 'ticketConfirmation',
+              to: order.user.email,
+              data: {
+                firstName: order.user.first_name,
+                ticketName: order.ticketProduct.name,
+                orderId: order.id,
+                qrCode: order.qr_code,
+                amount: `${(order.total_cents / 100).toFixed(2)} ${order.currency}`,
+              },
             });
           } catch (emailErr) {
             logger.error(`Failed to send ticket email for order ${order.id}:`, emailErr);
@@ -70,7 +81,7 @@ const handleWebhook = async (req, res) => {
       case 'payment_intent.payment_failed': {
         const pi = event.data.object;
         await Order.update(
-          { status: 'failed' },
+          { status: 'cancelled' },
           { where: { payment_intent_id: pi.id } }
         );
         logger.warn(`PaymentIntent ${pi.id} failed`);
@@ -107,7 +118,7 @@ const handleWebhook = async (req, res) => {
  * (This augments the existing tickets.controller.js createOrder method.)
  */
 const createPaymentIntent = async (order, totalCents, currency = 'usd') => {
-  const paymentIntent = await stripe.paymentIntents.create({
+  const paymentIntent = await getStripe().paymentIntents.create({
     amount: totalCents,
     currency: currency.toLowerCase(),
     automatic_payment_methods: { enabled: true },

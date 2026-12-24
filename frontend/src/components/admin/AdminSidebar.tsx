@@ -1,9 +1,8 @@
 import {
   LayoutDashboard, Users, Mic2, CalendarDays, Building2, Ticket,
-  Tags, Percent, FileText, LogOut, Layers
+  Percent, FileText, LogOut, Layers, Inbox
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
-import { useLocation } from "react-router-dom";
 import { clearAdminToken } from "@/lib/api";
 import { useNavigate } from "react-router-dom";
 import {
@@ -18,6 +17,7 @@ const navItems = [
     group: "Overview",
     items: [
       { title: "Dashboard",   url: "/admin",             icon: LayoutDashboard },
+      { title: "Applications", url: "/admin/applications", icon: Inbox },
     ],
   },
   {

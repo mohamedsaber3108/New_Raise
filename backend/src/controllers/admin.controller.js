@@ -6,6 +6,7 @@ const { generateAdminToken } = require('../utils/token');
 const { uploadFile, deleteFile } = require('../services/s3.service');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
+const { clearCache } = require('../middleware/cache');
 const { getPagination, getSorting } = require('../utils/paginate');
 const { Op, fn, col, literal } = require('sequelize');
 const speakeasy = require('speakeasy');
@@ -79,7 +80,7 @@ const getDashboardCharts = async (req, res, next) => {
 
     const revenueByTicket = await Order.findAll({
       where: { status: 'paid' },
-      attributes: ['ticket_product_id', [fn('SUM', col('total_cents')), 'total'], [fn('COUNT', col('id')), 'count']],
+      attributes: ['ticket_product_id', [fn('SUM', col('Order.total_cents')), 'total'], [fn('COUNT', col('Order.id')), 'count']],
       include: [{ model: TicketProduct, as: 'ticketProduct', attributes: ['name'] }],
       group: ['ticket_product_id', 'ticketProduct.id'],
       raw: true,
@@ -191,10 +192,16 @@ const getSettings = async (req, res, next) => {
 
 const updateSettings = async (req, res, next) => {
   try {
-    const { settings } = req.body; // Array of { key, value }
-    for (const { key, value } of settings) {
-      await Setting.upsert({ key, value, updated_by: req.admin.id, updated_at: new Date() });
+    // Accepts { settings: [{ key, value }] } or a single { key, value }
+    const list = Array.isArray(req.body.settings) ? req.body.settings : [req.body];
+    if (list.some((s) => !s?.key)) throw ApiError.badRequest('Each setting needs a key');
+    for (const { key, value } of list) {
+      // Not upsert(): that also resets type and is_public to their defaults.
+      const row = await Setting.findOne({ where: { key } });
+      if (row) await row.update({ value, updated_by: req.admin.id });
+      else await Setting.create({ key, value, updated_by: req.admin.id });
     }
+    await clearCache('/api/v1/settings');
     return ApiResponse.success(res, null, 'Settings updated');
   } catch (err) { next(err); }
 };
@@ -210,7 +217,11 @@ const getFeatureFlags = async (req, res, next) => {
 const updateFeatureFlag = async (req, res, next) => {
   try {
     const { name, is_enabled, description } = req.body;
-    const [flag] = await FeatureFlag.upsert({ name, is_enabled, description, updated_by: req.admin.id, updated_at: new Date() });
+    if (!name) throw ApiError.badRequest('Flag name is required');
+    let flag = await FeatureFlag.findOne({ where: { name } });
+    const values = { is_enabled: !!is_enabled, updated_by: req.admin.id, ...(description !== undefined && { description }) };
+    flag = flag ? await flag.update(values) : await FeatureFlag.create({ name, ...values });
+    await clearCache('/api/v1/settings');
     return ApiResponse.success(res, flag, 'Feature flag updated');
   } catch (err) { next(err); }
 };
@@ -263,7 +274,7 @@ const getLogs = async (req, res, next) => {
     if (req.query.admin_id) where.admin_id = req.query.admin_id;
     const { count, rows } = await ActivityLog.findAndCountAll({
       where, order: [['created_at', 'DESC']], limit, offset,
-      include: [{ model: Admin, as: 'admin', attributes: ['name', 'email'], foreignKey: 'admin_id', required: false }],
+      include: [{ model: Admin, as: 'admin', attributes: ['name', 'email'], required: false }],
     });
     return ApiResponse.paginated(res, rows, count, page, limit);
   } catch (err) { next(err); }
@@ -314,7 +325,7 @@ const deleteAdmin = async (req, res, next) => {
 // ===== TOTP =====
 const setupTOTP = async (req, res, next) => {
   try {
-    const secret = speakeasy.generateSecret({ name: `RAISE Admin (${req.admin.email})` });
+    const secret = speakeasy.generateSecret({ name: `${require('../config/brand').name} Admin (${req.admin.email})` });
     await req.admin.update({ totp_secret: secret.base32 });
     const qrCode = await QRCode.toDataURL(secret.otpauth_url);
     return ApiResponse.success(res, { qrCode, secret: secret.base32 });

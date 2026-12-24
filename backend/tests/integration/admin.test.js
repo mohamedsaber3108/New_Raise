@@ -143,15 +143,15 @@ describe('GET /api/v1/admin/dashboard/stats', () => {
 
 // ── Dashboard Charts ──────────────────────────────────────────────────────────
 describe('GET /api/v1/admin/dashboard/charts', () => {
-  it('returns chart data with userGrowth and roleBreakdown', async () => {
+  it('returns chart data with userGrowth and usersByRole', async () => {
     const res = await request(app)
       .get('/api/v1/admin/dashboard/charts')
       .set('Authorization', `Bearer ${adminToken}`);
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveProperty('userGrowth');
-    expect(res.body.data).toHaveProperty('roleBreakdown');
+    expect(res.body.data).toHaveProperty('usersByRole');
     expect(Array.isArray(res.body.data.userGrowth)).toBe(true);
-    expect(Array.isArray(res.body.data.roleBreakdown)).toBe(true);
+    expect(Array.isArray(res.body.data.usersByRole)).toBe(true);
   });
 });
 
