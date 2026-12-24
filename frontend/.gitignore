@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment secrets — never commit
+.env
+.env.local
+.env.production
+
+# Always commit the example
+# .env.example — do NOT ignore this
+
+# Build output
+dist/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/

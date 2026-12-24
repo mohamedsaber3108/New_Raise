@@ -1,0 +1,239 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Dongle:wght@300;400;700&family=Varela+Round&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* RAISE Brand Colors — BLACK + ORANGE + CORAL + OFF-WHITE */
+    --background: 0 0% 98%;
+    --foreground: 0 0% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 8%;
+
+    --primary: 0 0% 5%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 30 100% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 30 5% 92%;
+    --muted-foreground: 0 0% 40%;
+
+    --accent: 8 100% 68%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 30 8% 88%;
+    --input: 30 8% 88%;
+    --ring: 8 100% 68%;
+
+    --radius: 0.75rem;
+
+    /* RAISE Custom Tokens */
+    --coral: 8 100% 68%;
+    --orange: 30 100% 55%;
+    --orange-warm: 25 95% 50%;
+    --offwhite: 0 0% 98%;
+    --silver: 0 0% 78%;
+    --brand-black: 0 0% 5%;
+    --brand-black-deep: 0 0% 3%;
+    --coral-glow: 15 100% 60%;
+    --warm-gradient: linear-gradient(135deg, hsl(30, 100%, 55%) 0%, hsl(15, 100%, 55%) 40%, hsl(8, 100%, 68%) 100%);
+    --brand-gradient: linear-gradient(90deg, hsl(30, 100%, 55%) 0%, hsl(20, 100%, 52%) 30%, hsl(8, 100%, 68%) 60%, hsl(15, 100%, 60%) 100%);
+    --hero-gradient: radial-gradient(ellipse at 70% 50%, hsl(15, 100%, 40%, 0.3) 0%, hsl(0, 0%, 3%) 60%, hsl(0, 0%, 0%) 100%);
+    --glass-bg: hsl(0, 0%, 5%, 0.7);
+    --glass-border: hsl(0, 0%, 100%, 0.1);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 0 0% 8%;
+    --sidebar-primary: 0 0% 5%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 30 100% 55%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 30 8% 88%;
+    --sidebar-ring: 8 100% 68%;
+  }
+
+  .dark {
+    --background: 0 0% 3%;
+    --foreground: 0 0% 96%;
+
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 96%;
+
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 96%;
+
+    --primary: 8 100% 68%;
+    --primary-foreground: 0 0% 3%;
+
+    --secondary: 30 100% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 60%;
+
+    --accent: 30 100% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 8 100% 68%;
+
+    --sidebar-background: 0 0% 3%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-primary: 8 100% 68%;
+    --sidebar-primary-foreground: 0 0% 3%;
+    --sidebar-accent: 0 0% 14%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 8 100% 68%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Varela Round', 'Cairo', sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Varela Round', 'Cairo', sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  /* Brand warm gradient bar */
+  .brand-gradient-bar {
+    background: var(--brand-gradient);
+    height: 4px;
+  }
+
+  .brand-gradient-bg {
+    background: var(--warm-gradient);
+  }
+
+  .font-accent {
+    font-family: 'Dongle', 'Cairo', sans-serif;
+  }
+
+  /* Hero gradient background — BLACK based */
+  .hero-bg {
+    background: radial-gradient(ellipse at 70% 50%, hsla(15, 100%, 40%, 0.25) 0%, hsl(0, 0%, 4%) 55%, hsl(0, 0%, 0%) 100%);
+  }
+
+  /* Warm glow accent */
+  .glow-coral {
+    box-shadow: 0 0 80px 20px hsla(8, 100%, 68%, 0.15);
+  }
+
+  .glow-coral-strong {
+    box-shadow: 0 0 120px 40px hsla(8, 100%, 68%, 0.25);
+  }
+
+  /* Glass card — BLACK based */
+  .glass-card {
+    background: hsla(0, 0%, 5%, 0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid hsla(0, 0%, 100%, 0.08);
+  }
+
+  .glass-card-light {
+    background: hsla(0, 0%, 100%, 0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid hsla(0, 0%, 100%, 0.3);
+  }
+
+  /* Magnetic button hover */
+  .btn-magnetic {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-magnetic:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px hsla(8, 100%, 68%, 0.3);
+  }
+
+  /* Grain overlay */
+  .grain-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Brand wave decorative line — orange/coral only */
+  .nile-wave {
+    background: linear-gradient(90deg, transparent 0%, hsl(30, 100%, 55%) 20%, hsl(8, 100%, 68%) 50%, hsl(30, 100%, 55%) 80%, transparent 100%);
+    height: 2px;
+    opacity: 0.6;
+  }
+
+  /* Stats strip gradient — BLACK */
+  .stats-gradient {
+    background: linear-gradient(135deg, hsl(0, 0%, 4%) 0%, hsl(0, 0%, 7%) 50%, hsl(0, 0%, 10%) 100%);
+  }
+
+  /* Section reveal animation */
+  .section-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .section-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  /* Subtle noise texture */
+  .texture-noise {
+    position: relative;
+  }
+  .texture-noise::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+/* Reduced motion: strip all custom animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
