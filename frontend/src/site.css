@@ -130,7 +130,7 @@ html[lang="en"] .site h1, html[lang="en"] .site h2, html[lang="en"] .site .displ
 
 /* Hero */
 .hero { position: relative; min-height: 100svh; background: var(--ink) center / cover no-repeat; }
-.hero.live { height: 320vh; min-height: 0; }
+.hero.live { height: 560vh; min-height: 0; }
 .hero .stick { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; }
 .hero.live .stick { position: sticky; top: 0; height: 100svh; min-height: 0; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
@@ -358,8 +358,8 @@ html:not(.motion) .interlock .a, html:not(.motion) .interlock .b { transform: no
 @media (min-width: 62rem) {
   .hero.live .shade { background: linear-gradient(to right, rgb(11 10 9 / 0.8), rgb(11 10 9 / 0.35) 48%, transparent 66%); }
   [dir="rtl"] .hero.live .shade { background: linear-gradient(to left, rgb(11 10 9 / 0.8), rgb(11 10 9 / 0.35) 48%, transparent 66%); }
-  .hero.live .stage:last-child { max-width: min(30vw, 26rem); }
-  .hero.live .stage:last-child .big { font-size: clamp(1.7rem, 2.9vw, 2.8rem); }
+  .hero.live .stage.side { max-width: min(30vw, 25rem); }
+  .hero.live .stage.side .big { font-size: clamp(1.6rem, 2.7vw, 2.6rem); }
 }
 
 /* The title is focused by script when the step changes; it is not a control */
@@ -400,3 +400,66 @@ html:not(.motion) .interlock .a, html:not(.motion) .interlock .b { transform: no
 }
 @keyframes fall-hit { 0%, 55% { transform: none; } 58% { transform: translateY(5px); } 66%, 100% { transform: none; } }
 @keyframes fall-in { from { transform: translateY(-122px); } to { transform: none; } }
+
+/* Hero journey rail */
+.hero .stage.side p.lead { font-size: 1.05rem; margin-top: 1rem; }
+.hero .rail { position: absolute; z-index: 3; bottom: 1.1rem; inset-inline: 0; width: min(100% - 2.5rem, 46rem); margin: 0 auto; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+.hero .rail button { width: 100%; min-height: 2.75rem; padding: 0.65rem 0 0; background: none; border: 0; color: var(--paper); font: inherit; font-size: clamp(0.72rem, 2.6vw, 0.9rem); line-height: 1.3; text-align: start; opacity: 0.72; cursor: pointer; position: relative; text-shadow: 0 1px 8px rgb(11 10 9 / 0.8); }
+.hero .rail button::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: rgb(242 244 241 / 0.32); }
+.hero .rail button::after { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: var(--orange-c); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease); }
+[dir="rtl"] .hero .rail button::after { transform-origin: right; }
+.hero .rail button.on::after { transform: none; }
+.hero .rail button:hover, .hero .rail button[aria-current] { opacity: 1; }
+.hero .rail button[aria-current] { font-weight: 600; }
+.hero.live .cue { bottom: 4.8rem; }
+
+/* Egypt beyond the river: faience blue and the triangle frieze */
+.sec.faience { background: #12494c; color: var(--paper); }
+.site .ftr, .sec.faience { --frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='14'%3E%3Cpath d='M0 14 9 0l9 14Z' fill='%23f69443'/%3E%3Cpath d='M18 14 27 0l9 14Z' fill='%23f2f4f1'/%3E%3Cpath d='M36 14 45 0l9 14Z' fill='%23cc4127'/%3E%3Cpath d='M54 14 63 0l9 14Z' fill='%232ba39c'/%3E%3C/svg%3E"); }
+.site .ftr::before, .sec.faience::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 14px; background: var(--frieze) center top / 72px 14px repeat-x; }
+.site .ftr { position: relative; border-top: 0; }
+
+/* Doors: five pictures that interlock like a frieze; one is lit at a time */
+.doors { margin-top: 2.5rem !important; }
+.doors .band { position: relative; aspect-ratio: 3 / 0.776; }
+.door { position: absolute; top: 0; height: 100%; width: calc(100% / 3 - 6px); margin-inline: 3px; inset-inline-start: calc(var(--i) * 100% / 6); padding: 0; border: 0; background: var(--ink); cursor: pointer; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.door.up { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.door img { width: 100%; height: 100%; object-fit: fill; opacity: 0.38; filter: saturate(0.35); transition: opacity 0.6s, filter 0.6s, transform 1.1s var(--ease); }
+.door[aria-pressed="true"] img { opacity: 1; filter: none; transform: scale(1.05); }
+.door:hover img { opacity: 1; }
+.door:focus-visible { outline: none; }
+.door:focus-visible img { opacity: 1; filter: brightness(1.25); }
+.doors .names { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin-top: 1.25rem; }
+.doors .names button { min-height: 2.75rem; padding: 0.4rem 0.2rem; background: none; border: 0; border-top: 3px solid rgb(242 244 241 / 0.3); color: inherit; font: inherit; font-size: clamp(0.78rem, 2.8vw, 1.1rem); cursor: pointer; transition: border-color 0.4s; }
+.doors .names button[aria-pressed="true"] { border-color: var(--orange-c); font-weight: 600; }
+.doors .say { min-height: 4.5rem; margin-top: 1.25rem; max-width: 40rem; font-size: clamp(1.15rem, 2.2vw, 1.5rem); line-height: 1.5; }
+.doors .show { display: none; }
+@media (max-width: 47.9rem) { .doors .show { display: block; margin-bottom: 0.75rem; } }
+
+/* Side by side table */
+.versus { width: 100%; border-collapse: collapse; margin-top: 2rem; text-align: start; }
+.versus th, .versus td { padding: 1.1rem 1.2rem; vertical-align: top; text-align: start; border-bottom: 1px solid var(--line); font-weight: 400; }
+.versus thead th { font-weight: 600; }
+.versus tbody th { font-weight: 600; width: 18%; padding-inline-start: 0; }
+.versus tbody td { width: 38%; }
+.versus .here, .versus thead th:last-child { background: var(--ink); color: var(--paper); }
+.versus thead th:last-child { color: var(--orange-c); }
+@media (max-width: 47.9rem) {
+  .versus thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .versus tr { display: block; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
+  .versus tbody th, .versus tbody td { display: block; width: auto; border: 0; padding: 0.7rem 1rem; }
+  .versus tbody th { padding: 0 0 0.4rem; font-size: 1.15rem; }
+  .versus td::before { content: attr(data-h); display: block; font-size: 0.85rem; opacity: 0.75; }
+}
+.more { margin-top: 2rem !important; }
+@media (prefers-reduced-motion: reduce) { .door img, .hero .rail button::after { transition: none; } }
+
+/* The hero runs under the sticky header so its first screen is a full screen */
+.hero.live { margin-top: calc(-1 * var(--hdr, 4.3rem)); }
+html[lang="ar"] .site h1, html[lang="ar"] .site h2, html[lang="ar"] .site .display { line-height: 1.32; }
+@media (max-width: 47.9rem) { .hero .acts { gap: 0.6rem; } .hero .acts .btn { padding-inline: 1.05rem; } .hero .stage.side .acts { margin-top: 1.25rem; } }
+.hero.live .stage:first-child { top: clamp(1.5rem, 5svh, 3.5rem); }
+.sec .split > div > h2 + .lead, .sec .wrap > div > div > h2 + .lead { margin-top: 1rem; }
+.tri.down img, .city-card .tri.down img { clip-path: polygon(0 0, 100% 0, 50% 100%); animation: tri-down 0.8s var(--ease); }
+@keyframes tri-down { from { clip-path: polygon(50% 0, 50% 0, 50% 0); } }
+.page-hero .tri.down { margin-bottom: clamp(1.5rem, 4vw, 3.5rem); }

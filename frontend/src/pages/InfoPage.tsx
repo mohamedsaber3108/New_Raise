@@ -4,14 +4,16 @@ import Seo from "@/components/site/Seo";
 import { useLanguage } from "@/i18n";
 import { pages, privacy, type Block } from "@/content/site";
 import { trackById } from "@/content/apply";
-import { img } from "@/content/images";
+import { img, triClass } from "@/content/images";
 import { f } from "@/content/forms";
 import NotFound from "./NotFound";
-import type { Text } from "@/i18n/text";
+import { t2, type Text } from "@/i18n/text";
+
+const vs = { usual: t2("A typical large show", "المعرض الكبير المعتاد"), here: t2("Here", "هنا") };
 
 const BlockView = ({ b }: { b: Block }) => {
   const { L } = useLanguage();
-  const cls = b.tone === "paper" ? "paper" : b.tone === "orange" ? "orange" : "";
+  const cls = b.tone === "paper" ? "paper" : b.tone === "orange" || b.tone === "faience" ? b.tone : "";
   return (
     <section className={`sec ${cls}`}>
       <div className="wrap">
@@ -19,13 +21,24 @@ const BlockView = ({ b }: { b: Block }) => {
           <div>
             <h2 className="rv">{L(b.title)}</h2>
             {b.lead && <p className="lead rv">{L(b.lead)}</p>}
+            {b.versus && (
+              <table className="versus rv">
+                <thead><tr><td /><th scope="col">{L(vs.usual)}</th><th scope="col">{L(vs.here)}</th></tr></thead>
+                <tbody>
+                  {b.versus.map((v, i) => (
+                    <tr key={i}><th scope="row">{L(v.topic)}</th><td data-h={L(vs.usual)}>{L(v.usual)}</td><td className="here" data-h={L(vs.here)}>{L(v.here)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
             {b.rows && (
               <div className={`rows rv${b.numbered ? " num" : ""}`}>
                 {b.rows.map((r, i) => (<div key={i}><h3>{L(r.h)}</h3><p>{L(r.p)}</p></div>))}
               </div>
             )}
+            {b.link && <p className="more rv"><a className="btn dark" href={b.link.href} target="_blank" rel="noreferrer">{L(b.link.label)}</a></p>}
           </div>
-          {b.image && <div className="tri rv"><img src={img(b.image)} alt="" width={704} height={634} loading="lazy" decoding="async" /></div>}
+          {b.image && <div className={`${triClass(b.image)} rv`}><img src={img(b.image)} alt="" width={704} height={634} loading="lazy" decoding="async" /></div>}
         </div>
       </div>
     </section>
@@ -50,7 +63,7 @@ export const InfoPage = ({ slug }: { slug: string }) => {
               <Link className="btn" to={localePath(track ? `/apply/${track.id}` : "/apply")}>{L(page.cta.label)}</Link>
             </div>
           </div>
-          <div className="tri"><img src={img(page.image)} alt="" width={704} height={634} fetchPriority="high" decoding="async" /></div>
+          <div className={triClass(page.image)}><img src={img(page.image)} alt="" width={704} height={634} fetchPriority="high" decoding="async" /></div>
         </div>
       </section>
       {page.blocks.map((b, i) => <BlockView key={i} b={b} />)}

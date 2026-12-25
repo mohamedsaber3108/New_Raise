@@ -1,22 +1,27 @@
 import * as THREE from "three";
 
-// A fleet of 81 felucca sails on the Nile. Scroll progress (0..1) lifts each sail
-// off its boat and sets it into a nine-row pyramid that stands on the water.
-const ROWS = 9;
-const COUNT = ROWS * ROWS;
-const SIDE = 2.05;
-const TALL = (SIDE * Math.sqrt(3)) / 2;
+import { COUNT, FORMATIONS, ROWS, seeded } from "./formations";
+
+// A fleet of 81 felucca sails on the Nile. The journey runs 0..4: the sails leave their boats (0)
+// and build Giza's pyramid (1), Cairo's rosette (2), Alexandria's lighthouse (3) and the falling arrow (4).
 const PYRAMID_Z = -26;
+export const LAST_STOP = FORMATIONS.length;
+// Sky at every stop: [horizon, middle]
+const SKIES: [number[], number[]][] = [
+  [[0.97, 0.52, 0.22], [0.5, 0.15, 0.11]],
+  [[0.66, 0.2, 0.1], [0.17, 0.055, 0.05]],
+  [[0.09, 0.33, 0.35], [0.035, 0.1, 0.15]],
+  [[0.36, 0.5, 0.56], [0.09, 0.18, 0.29]],
+  [[0.72, 0.21, 0.13], [0.21, 0.06, 0.055]],
+];
 
 const SKY = /* glsl */ `
-  uniform float uP;
+  uniform float uP; uniform vec3 uHorizon, uMiddle;
   const vec3 SUN = vec3(0.2, 0.045, -0.978);
   vec3 sky(vec3 d) {
     float h = max(d.y, 0.0);
-    vec3 horizon = mix(vec3(0.97, 0.52, 0.22), vec3(0.66, 0.2, 0.1), uP);
-    vec3 middle  = mix(vec3(0.5, 0.15, 0.11), vec3(0.17, 0.055, 0.05), uP);
     vec3 top     = vec3(0.043, 0.036, 0.036);
-    vec3 c = mix(horizon, middle, smoothstep(0.0, 0.17, h));
+    vec3 c = mix(uHorizon, uMiddle, smoothstep(0.0, 0.17, h));
     c = mix(c, top, smoothstep(0.08, 0.46, h));
     float s = max(dot(normalize(d), SUN), 0.0);
     c += vec3(1.0, 0.55, 0.25) * pow(s, 60.0) * 0.45 * (1.0 - uP * 0.7);
@@ -25,9 +30,19 @@ const SKY = /* glsl */ `
   }`;
 
 const SAIL_VERT = /* glsl */ `
-  attribute vec3 aBary; attribute vec3 aFrom; attribute vec4 aTo; attribute vec4 aLook; attribute vec3 aColor;
-  uniform float uTime, uP, uMirror, uWind, uFlip;
+  attribute vec3 aBary; attribute vec3 aFrom; attribute vec4 aLook, aTone, aA0, aA1, aA2, aA3; attribute vec2 aB0, aB1, aB2, aB3;
+  uniform float uTime, uP, uStop, uMirror, uWind, uFlip;
   varying vec3 vBary, vColor; varying float vP, vShade, vY;
+  vec3 tone(float t) {
+    if (t < 0.5) return vec3(0.965, 0.58, 0.263);
+    if (t < 1.5) return vec3(0.8, 0.255, 0.153);
+    if (t < 2.5) return vec3(0.95, 0.957, 0.945);
+    if (t < 3.5) return vec3(0.17, 0.64, 0.61);
+    if (t < 4.5) return vec3(0.16, 0.36, 0.6);
+    return vec3(1.0, 0.8, 0.46);
+  }
+  vec2 mid(vec4 a, vec2 b) { return (a.xy + a.zw + b) / 3.0; }
+  vec2 part(vec4 a, vec2 b) { return (aBary.x * a.xy + aBary.y * a.zw + aBary.z * b - mid(a, b)) * 0.955; }
   void main() {
     float seed = aLook.x, size = aLook.y, delay = aLook.z;
     float k = smoothstep(delay, delay + 0.42, uP);
@@ -44,19 +59,24 @@ const SAIL_VERT = /* glsl */ `
     a.x *= uFlip;
     vec3 from = aFrom; from.x = (from.x + sin(uTime * 0.05 + seed * 9.0) * 0.8) * uFlip;
     from.y += sin(uTime * 0.9 + seed * 12.0) * 0.06 * size;
-    // As a stone: one cell of the pyramid
-    float up = aTo.w, s = ${(SIDE * 0.955).toFixed(3)}, t = ${(TALL * 0.955).toFixed(3)};
-    vec2 cell = vec2((aBary.z - aBary.x) * 0.5 * s, up > 0.5 ? aBary.y * t : (1.0 - aBary.y) * t);
-    vec3 b = vec3(cell, 0.0);
-    vec3 centre = mix(from, aTo.xyz, k);
-    centre.y += sin(k * 3.14159) * (2.5 + seed * 5.0);
-    float spin = sin(k * 3.14159) * (seed - 0.5) * 3.0;
-    vec3 p = mix(a, b, k);
+    // As a stone: one cell of whatever is being built now
+    float d2 = delay * 0.9;
+    float k2 = smoothstep(d2, d2 + 0.5, uStop - 1.0), k3 = smoothstep(d2, d2 + 0.5, uStop - 2.0), k4 = smoothstep(d2, d2 + 0.5, uStop - 3.0);
+    vec2 spot = mix(mix(mix(mid(aA0, aB0), mid(aA1, aB1), k2), mid(aA2, aB2), k3), mid(aA3, aB3), k4);
+    vec2 cell = mix(mix(mix(part(aA0, aB0), part(aA1, aB1), k2), part(aA2, aB2), k3), part(aA3, aB3), k4);
+    float fly = sin(k2 * 3.14159) + sin(k3 * 3.14159) + sin(k4 * 3.14159);
+    vec3 centre = mix(from, vec3(spot, ${PYRAMID_Z.toFixed(1)}), k);
+    centre.y += sin(k * 3.14159) * (2.5 + seed * 5.0) + fly * seed * 2.2;
+    centre.z += fly * (seed - 0.25) * 9.0;
+    float spin = (sin(k * 3.14159) + fly) * (seed - 0.5) * 3.0;
+    vec3 p = mix(a, vec3(cell, 0.0), k);
     p.xz = mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * p.xz;
     vec3 world = centre + p;
     vY = world.y;
     if (uMirror > 0.5) { world.y = -world.y; world.x += sin(world.y * 3.5 + uTime * 1.6) * 0.09 * (1.0 + abs(world.y) * 0.12); }
-    vBary = aBary; vP = k; vShade = belly; vColor = mix(mix(vec3(0.95, 0.93, 0.88), aColor, aLook.w), aColor, k);
+    vBary = aBary; vP = k; vShade = belly; vec3 first = tone(aTone.x);
+    vec3 built = mix(mix(mix(first, tone(aTone.y), k2), tone(aTone.z), k3), tone(aTone.w), k4) * mix(1.0, 0.9 + seed * 0.14, k2);
+    vColor = mix(mix(vec3(0.95, 0.93, 0.88), first, aLook.w), built, k);
     gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
   }`;
 
@@ -75,13 +95,11 @@ const SAIL_FRAG = /* glsl */ `
     gl_FragColor = vec4(c, alpha);
   }`;
 
-const seeded = (n: number) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
-
 export class SailScene {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
-  private u = { uTime: { value: 0 }, uP: { value: 0 }, uWind: { value: 0 }, uFlip: { value: 1 } };
+  private u = { uTime: { value: 0 }, uP: { value: 0 }, uWind: { value: 0 }, uFlip: { value: 1 }, uStop: { value: 0 }, uHorizon: { value: new THREE.Vector3() }, uMiddle: { value: new THREE.Vector3() } };
   private raf = 0;
   private target = 0;
   private pointer = { x: 0, y: 0, cx: 0, cy: 0 };
@@ -137,16 +155,13 @@ export class SailScene {
     geo.setAttribute("aBary", new THREE.Float32BufferAttribute(bary, 3));
     geo.setAttribute("position", new THREE.Float32BufferAttribute(bary, 3));
 
-    const from: number[] = [], to: number[] = [], look: number[] = [], color: number[] = [];
-    const palette = [[0.965, 0.58, 0.263], [0.8, 0.255, 0.153], [0.95, 0.957, 0.945]];
+    const from: number[] = [], look: number[] = [];
     // The closest boats are placed by hand so they never sit behind the headline
     const near = [[4.4, 2, 1.12], [8.6, -5, 1.2], [1.9, -10, 1.0], [12.5, -13, 1.15], [6.2, -17, 1.1], [-9.5, -24, 1.05]];
     let i = 0;
     for (let row = 0; row < ROWS; row++) {
       const cells = 2 * (ROWS - row) - 1;
       for (let c = 0; c < cells; c++, i++) {
-        const up = c % 2 === 0;
-        to.push((c - (cells - 1) / 2) * SIDE * 0.5, 0.05 + row * TALL, PYRAMID_Z, up ? 1 : 0);
         const s1 = seeded(i), s2 = seeded(i + 200), s3 = seeded(i + 400);
         const order = (i * 37) % COUNT; // spread neighbours across the river
         const spot = near[order];
@@ -154,12 +169,12 @@ export class SailScene {
         const x = spot ? spot[0] : (s1 - 0.5) * (22 + Math.abs(z) * 1.05);
         from.push(x, 0, z);
         look.push(s2, spot ? spot[2] : 0.95 + s3 * 0.45, 0.06 + (row / ROWS) * 0.34 + s1 * 0.12, seeded(i + 600) > 0.62 ? 1 : 0);
-        const pick = seeded(i + 800);
-        color.push(...palette[pick < 0.62 ? 0 : pick < 0.82 ? 1 : 2]);
       }
     }
     const inst = (name: string, data: number[], size: number) => geo.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(data), size));
-    inst("aFrom", from, 3); inst("aTo", to, 4); inst("aLook", look, 4); inst("aColor", color, 3);
+    inst("aFrom", from, 3); inst("aLook", look, 4);
+    FORMATIONS.forEach((f, k) => { inst(`aA${k}`, f.flatMap((t) => t.p.slice(0, 4)), 4); inst(`aB${k}`, f.flatMap((t) => t.p.slice(4)), 2); });
+    inst("aTone", Array.from({ length: COUNT }, (_, k) => FORMATIONS.map((f) => f[k].tone)).flat(), 4);
 
     const sails = (mirror: number) => {
       const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
@@ -204,7 +219,8 @@ export class SailScene {
     this.camera.updateProjectionMatrix();
   }
 
-  setProgress(p: number) { this.target = Math.min(1, Math.max(0, p)); }
+  /** 0 is the river, 1..4 are the finished formations. */
+  setProgress(stop: number) { this.target = Math.min(LAST_STOP, Math.max(0, stop)); }
   setPointer(x: number, y: number) {
     this.u.uWind.value = Math.min(0.6, this.u.uWind.value + Math.abs(x - this.pointer.x) * 0.5);
     this.pointer.x = x; this.pointer.y = y;
@@ -216,14 +232,23 @@ export class SailScene {
     this.u.uTime.value += dt;
     this.u.uWind.value *= Math.exp(-dt * 1.5);
     const ease = settle ? 1 : 1 - Math.exp(-dt * 6);
-    this.u.uP.value += (this.target - this.u.uP.value) * ease;
+    this.u.uStop.value += (this.target - this.u.uStop.value) * ease;
+    const stop = this.u.uStop.value, at = Math.min(LAST_STOP - 1, Math.floor(stop)), mix = stop - at;
+    this.u.uP.value = Math.min(1, stop);
+    ([["uHorizon", 0], ["uMiddle", 1]] as const).forEach(([name, n]) => {
+      const a = SKIES[at][n], b = SKIES[at + 1][n];
+      this.u[name].value.set(a[0] + (b[0] - a[0]) * mix, a[1] + (b[1] - a[1]) * mix, a[2] + (b[2] - a[2]) * mix);
+    });
     this.pointer.cx += (this.pointer.x - this.pointer.cx) * ease * 0.5;
     this.pointer.cy += (this.pointer.y - this.pointer.cy) * ease * 0.5;
     const p = this.u.uP.value, k = p * p * (3 - 2 * p);
     // Portrait screens stand further back so the whole pyramid fits
-    const back = this.portrait ? 17 : 2, startX = this.portrait ? 2.6 * this.u.uFlip.value : 0;
+    const back = this.portrait ? 19 : 6, startX = this.portrait ? 2.6 * this.u.uFlip.value : 0;
     this.camera.position.set(startX * (1 - k) + this.pointer.cx * 0.7, 2.1 + 3.6 * k + this.pointer.cy * 0.25, 12 + back * k);
     this.camera.lookAt(startX * (1 - k) + this.pointer.cx * 0.2, 2.9 + (this.portrait ? 2.4 : 1.6) * k, PYRAMID_Z);
+    // Slide the picture down so the finished shapes clear the header, and on phones the text as well
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    this.camera.setViewOffset(w, h, 0, -h * k * (this.portrait ? 0.2 : 0.045), w, h);
     this.renderer.render(this.scene, this.camera);
   }
 

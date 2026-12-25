@@ -7,6 +7,7 @@ const nAr = brand.nameAr;
 export const ui = {
   apply: t2("Apply to take part", "قدّم للمشاركة"),
   passes: t2("See passes", "شاهد التذاكر"),
+  egypt: t2("Meet Egypt", "تعرّف على مصر"),
   date: t2("Cairo, mid-2027. Exact dates to be announced", "القاهرة، منتصف 2027. المواعيد تُعلن قريباً"),
   menu: t2("Menu", "القائمة"),
   close: t2("Close", "إغلاق"),
@@ -22,11 +23,11 @@ export const nav: { path: string; label: Text }[] = [
   { path: "/about", label: t2("The idea", "الفكرة") },
   { path: "/experience", label: t2("How it works", "كيف تعمل") },
   { path: "/program", label: t2("The year", "السنة") },
-  { path: "/venue", label: t2("Places", "الأماكن") },
+  { path: "/egypt", label: t2("Egypt", "مصر") },
   { path: "/tickets", label: t2("Passes", "التذاكر") },
 ];
 export const footerNav: { title: Text; links: { path: string; label: Text }[] }[] = [
-  { title: t2("The event", "الحدث"), links: [...nav.slice(0, 4), { path: "/speakers", label: t2("Speakers", "المتحدثون") }] },
+  { title: t2("The event", "الحدث"), links: [...nav.slice(0, 4), { path: "/venue", label: t2("Places", "الأماكن") }, { path: "/why", label: t2("What is different", "ما المختلف؟") }, { path: "/speakers", label: t2("Speakers", "المتحدثون") }] },
   {
     title: t2("Take part", "شارك"), links: [
       { path: "/apply", label: t2("Apply", "التقديم") }, { path: "/tickets", label: t2("Passes", "التذاكر") },
@@ -35,16 +36,34 @@ export const footerNav: { title: Text; links: { path: string; label: Text }[] }[
   },
   {
     title: t2("Get in touch", "تواصل"), links: [
-      { path: "/contact", label: t2("Contact and questions", "تواصل وأسئلة") }, { path: "/apply/status", label: t2("Check an application", "تابع طلبك") },
+      { path: "/visit", label: t2("Plan your trip", "خطّط لرحلتك") }, { path: "/contact", label: t2("Contact and questions", "تواصل وأسئلة") }, { path: "/apply/status", label: t2("Check an application", "تابع طلبك") },
       { path: "/news", label: t2("News", "الأخبار") }, { path: "/press", label: t2("Press room", "غرفة الصحافة") }, { path: "/access", label: t2("Everyone is welcome", "الجميع مرحّب به") }, { path: "/privacy", label: t2("Privacy", "الخصوصية") }],
   },
+];
+
+/** The stops of the hero, in the order the sails build them. The first one uses home.h1. */
+export const journey: { place: Text; line: Text; note: Text }[] = [
+  { place: t2("The Nile", "النيل"), line: t2("Countries set sail for Cairo", "الدول تُبحر إلى القاهرة"), note: t2("", "") },
+  { place: t2("Giza", "الجيزة"), line: t2("At other summits, companies attend. Here, countries do.", "في القمم الأخرى تحضر شركات. هنا تحضر دول."), note: t2("Many hands, one thing worth building.", "أيادٍ كثيرة تبني شيئاً واحداً يستحق.") },
+  { place: t2("Cairo", "القاهرة"), line: t2("A thousand years of making room for one more", "منذ ألف سنة وفي القاهرة مكان لضيف جديد"), note: t2("In Cairo's old patterns, every piece is held by the ones beside it.", "في زخارف القاهرة القديمة، كل قطعة تسندها القطع التي بجوارها.") },
+  { place: t2("Alexandria", "الإسكندرية"), line: t2("Ships once found their way by our light", "كانت السفن تهتدي بنورنا"), note: t2("Its lighthouse was one of the seven wonders of the ancient world.", "كانت منارتها من عجائب الدنيا السبع القديمة.") },
+  { place: t2("You", "أنت"), line: t2("Everyone says rise up. Come down to Cairo.", "الكل يقول: اطلع. نحن نقول: انزل مصر."), note: t2("The boats are leaving. There is a place in yours.", "المراكب تتحرك، ولك مكان فيها.") },
+];
+
+// Order matters: the pictures interlock, pointing down, up, down, up, down.
+export const doors: { name: Text; image: string; text: Text }[] = [
+  { name: t2("Alexandria", "الإسكندرية"), image: "library", text: t2("The library city, open to the Mediterranean and rebuilt for today.", "مدينة المكتبة، مفتوحة على المتوسط ومبنية من جديد لليوم.") },
+  { name: t2("Giza", "الجيزة"), image: "pyramids", text: t2("The oldest proof that a big plan can be finished.", "أقدم دليل على أن الخطة الكبيرة يمكن أن تكتمل.") },
+  { name: t2("Cairo", "القاهرة"), image: "cairo-mosques", text: t2("Markets, workshops and one of the oldest universities still teaching.", "أسواق وورش وواحدة من أقدم الجامعات التي ما زالت تُدرّس.") },
+  { name: t2("Aswan", "أسوان"), image: "philae", text: t2("The southern gate, where Egypt and the rest of Africa have always traded.", "بوابة الجنوب، حيث تاجرت مصر وأفريقيا دائماً.") },
+  { name: t2("Luxor", "الأقصر"), image: "karnak", text: t2("Karnak grew for centuries, each generation adding its own hall.", "ظل الكرنك يكبر قروناً، وكل جيل يضيف إليه.") },
 ];
 
 export const home = {
   h1: t2("Countries set sail for Cairo", "الدول تُبحر إلى القاهرة"),
   lead: t2("Companies, investors, startups and universities, arriving together as nations. All year round, and at one summit on the Nile.", "شركات ومستثمرون وشركات ناشئة وجامعات، يصلون معاً كدول. طوال السنة، وفي قمة واحدة على النيل."),
-  stage2: t2("At other summits, companies attend. Here, countries do.", "في القمم الأخرى تحضر شركات. هنا تحضر دول."),
-  stage3: t2("More than a summit. An experience.", "أكثر من قمة. تجربة."),
+  doors: t2("One country, many doors", "بلد واحد وأبواب كثيرة"),
+  doorsLead: t2("The Nile brings you in. What you find is a country that has been hosting, trading and building for five thousand years.", "النيل يأتي بك. وما تجده بلد يستضيف ويتاجر ويبني منذ خمسة آلاف سنة."),
 
   roles: t2("Who are you bringing to Cairo?", "من يأتي معك إلى القاهرة؟"),
   rolesLead: t2("Ten ways in. Each has its own short application.", "عشرة مداخل، ولكل منها نموذج تقديم قصير."),
@@ -95,7 +114,7 @@ export const cities = [
   { id: "aswan", x: 617, y: 641, image: "philae", name: t2("Aswan", "أسوان"), text: t2("Skills, sustainable tourism, clean energy and links with Africa.", "المهارات والسياحة المستدامة والطاقة النظيفة والصلة بأفريقيا.") },
 ];
 
-export interface Block { title: Text; lead?: Text; rows?: { h: Text; p: Text }[]; numbered?: boolean; tone?: "ink" | "paper" | "orange"; image?: string }
+export interface Block { title: Text; lead?: Text; rows?: { h: Text; p: Text }[]; numbered?: boolean; tone?: "ink" | "paper" | "orange" | "faience"; image?: string; versus?: { topic: Text; usual: Text; here: Text }[]; link?: { href: string; label: Text } }
 export interface InfoPage { title: Text; lead: Text; image: string; blocks: Block[]; cta: { track?: string; label: Text } }
 
 const r = (en: string, ar: string, pen: string, par: string) => ({ h: t2(en, ar), p: t2(pen, par) });
@@ -334,6 +353,86 @@ export const pages: Record<string, InfoPage> = {
       },
     ],
     cta: cta(undefined, "Tell us what you need", "أخبرنا بما تحتاجه"),
+  },
+  egypt: {
+    title: t2("Egypt is the host, not the backdrop", "مصر هي المضيف، لا مجرد خلفية"),
+    lead: t2("A summit takes the character of the place that holds it. Ours comes from a river, two seas, the desert, and the people between them.", "القمة تأخذ طبع البلد الذي يحتضنها. وقمتنا تأخذ طبعها من نهر وبحرين وصحراء والناس بينهم."),
+    image: "karnak",
+    blocks: [
+      {
+        tone: "paper", title: t2("Old ideas we still use", "أفكار قديمة ما زلنا نستخدمها"), rows: [
+          r("The calendar", "التقويم", "Ancient Egypt counted a year of 365 days. We plan across a whole year too, not four days.", "عدّ المصريون القدماء السنة 365 يوماً. ونحن أيضاً نخطط لسنة كاملة، لا لأربعة أيام."),
+          r("Papyrus", "البردي", "Egypt gave the world something light to write on. Every meeting here ends with a written next step.", "أعطت مصر العالم ورقاً خفيفاً يكتب عليه. وكل لقاء هنا ينتهي بخطوة تالية مكتوبة."),
+          r("The lighthouse", "المنارة", "Alexandria's light told ships where to go. You get your schedule before you travel.", "كان نور الإسكندرية يدل السفن. وأنت يصلك جدولك قبل السفر."),
+          r("The canal", "القناة", "Suez has joined two seas since 1869. We join markets that rarely sit together.", "تصل السويس بين بحرين منذ 1869. ونحن نصل أسواقاً نادراً ما تجلس معاً."),
+        ],
+      },
+      {
+        tone: "faience", image: "carved-wall", title: t2("Made by Egyptian hands", "من صنع أيدٍ مصرية"), lead: t2("What we plan for the summit itself, so that you remember where you were.", "ما نخطط له في القمة نفسها، حتى تتذكر أين كنت."), rows: [
+          r("Craft", "الحِرف", "Woodwork, brass, weaving and glass from working Egyptian workshops, not souvenirs.", "خشب ونحاس ونسيج وزجاج من ورش مصرية عاملة، لا تذكارات."),
+          r("Food", "الأكل", "Dishes from the Delta, the coast, Upper Egypt, Nubia and the oases.", "أكلات من الدلتا والساحل والصعيد والنوبة والواحات."),
+          r("Music", "الموسيقى", "Egyptian musicians every evening, from simsimiyya to new Cairo bands.", "موسيقيون مصريون كل مساء، من السمسمية إلى فرق القاهرة الجديدة."),
+        ],
+      },
+      {
+        title: t2("Why business comes through here", "لماذا تمر الأعمال من هنا"), rows: [
+          r("Three directions", "ثلاثة اتجاهات", "Africa, the Arab world and the Mediterranean meet in one country.", "أفريقيا والعالم العربي والمتوسط يلتقون في بلد واحد."),
+          r("A large home market", "سوق محلي كبير", "More than 100 million people live here, and the country is young.", "يعيش هنا أكثر من 100 مليون إنسان، والمجتمع شاب."),
+          r("Talent", "الكفاءات", "We are inviting universities from every region to the career fair.", "ندعو جامعات من كل المناطق إلى ملتقى التوظيف."),
+        ],
+      },
+    ],
+    cta: cta(undefined, "Apply to take part", "قدّم للمشاركة"),
+  },
+  why: {
+    title: t2("What is different here", "ما المختلف هنا؟"),
+    lead: t2("Large technology shows do some things very well. We are building for what usually gets lost in them.", "المعارض التقنية الكبيرة تتقن أشياء كثيرة. ونحن نبني لما يضيع فيها عادةً."),
+    image: "cairo-up",
+    blocks: [
+      {
+        tone: "paper", title: t2("Side by side", "جنباً إلى جنب"), versus: [
+          { topic: t2("Who comes", "من يحضر"), usual: t2("Companies, each on its own stand", "شركات، كل منها في جناحها"), here: t2("Whole countries: companies, startups, investors, universities and officials", "دول كاملة: شركات وشركات ناشئة ومستثمرون وجامعات ومسؤولون") },
+          { topic: t2("How long", "المدة"), usual: t2("A few days, once a year", "أيام قليلة مرة في السنة"), here: t2("Activity through the year, with a four-day summit in the middle", "نشاط طوال السنة، تتوسطه قمة من أربعة أيام") },
+          { topic: t2("Meetings", "اللقاءات"), usual: t2("Often arranged on the floor", "تُرتَّب غالباً في أرض المعرض"), here: t2("Matched on what you offer and need, and set before you travel", "تُرتَّب قبل السفر حسب ما تقدّمه وما تحتاجه") },
+          { topic: t2("On stage", "على المسرح"), usual: t2("Long panels", "جلسات نقاش طويلة"), here: t2("Short sessions and round tables", "جلسات قصيرة وموائد مستديرة") },
+          { topic: t2("After it ends", "بعد النهاية"), usual: t2("A thank-you email", "رسالة شكر"), here: t2("Check-ins at 30, 60 and 90 days", "متابعة بعد 30 و60 و90 يوماً") },
+          { topic: t2("Success", "النجاح"), usual: t2("Number of visitors", "عدد الزوار"), here: t2("Companies opened, people hired, deals signed", "شركات افتُتحت ووظائف شُغلت واتفاقات وُقّعت") },
+        ],
+      },
+      {
+        title: t2("When another event suits you better", "متى يناسبك حدث آخر؟"), lead: t2("If you want the widest product floor or a very large audience for a launch, a big trade show is a better choice. If you want a country to work with, start here.", "إن أردت أكبر مساحة عرض للمنتجات أو جمهوراً ضخماً لإطلاق منتج، فالمعرض الكبير أنسب. وإن أردت دولة تعمل معها، فابدأ من هنا."),
+      },
+      { tone: "orange", title: t2("We are new, and we say so", "نحن جدد، ونقولها بوضوح"), lead: t2("This will be the first edition. What you read here is our plan. After the summit we publish the results, good or not.", "هذه ستكون النسخة الأولى. وما تقرأه هنا هو خطتنا. وبعد القمة ننشر النتائج كما هي.") },
+    ],
+    cta: cta("company", "Apply as a company", "قدّم كشركة"),
+  },
+  visit: {
+    title: t2("Plan your trip to Cairo", "خطّط لرحلتك إلى القاهرة"),
+    lead: t2("What to sort out before you travel. We add the venue, hotels and transport here as soon as they are confirmed.", "ما تحتاج ترتيبه قبل السفر. ونضيف هنا المكان والفنادق والنقل فور تأكيدها."),
+    image: "river-boat",
+    blocks: [
+      {
+        tone: "paper", numbered: true, title: t2("Before you travel", "قبل السفر"), rows: [
+          r("Apply", "قدّم", "Your place and your meetings come first. Book flights after we confirm the dates.", "مكانك ولقاءاتك أولاً. احجز الطيران بعد أن نؤكد المواعيد."),
+          r("Check your visa", "راجع التأشيرة", "Many nationalities can apply online for a tourist e-visa. Ask your nearest Egyptian embassy which visa fits a business event.", "يمكن لجنسيات كثيرة التقديم إلكترونياً على تأشيرة سياحية. اسأل أقرب سفارة مصرية عن التأشيرة المناسبة لحدث أعمال."),
+          r("Check your passport", "راجع جواز السفر", "Make sure it stays valid for at least six months after you arrive.", "تأكد أنه صالح ستة أشهر على الأقل بعد وصولك."),
+          r("Need a letter?", "تحتاج خطاباً؟", "If your embassy asks for an invitation letter, write to us after you are accepted.", "إن طلبت السفارة خطاب دعوة، فراسلنا بعد قبولك."),
+        ],
+        link: { href: "https://visa2egypt.gov.eg", label: t2("Open the official Egypt e-visa portal", "افتح البوابة الرسمية للتأشيرة الإلكترونية") },
+      },
+      {
+        tone: "faience", title: t2("In Cairo", "في القاهرة"), rows: [
+          r("Weather", "الطقس", "Mid-year is hot and dry, and evenings are easier. Bring light clothes, a hat and water.", "منتصف السنة حار وجاف، والمساء ألطف. أحضر ملابس خفيفة وقبعة وماء."),
+          r("Money", "المال", "The currency is the Egyptian pound. Cards work in most hotels and larger shops. Keep some cash.", "العملة هي الجنيه المصري. تعمل البطاقات في أغلب الفنادق والمحلات الكبيرة. واحمل بعض النقد."),
+          r("Language", "اللغة", "Arabic is the language of the city. The summit works in Arabic and English.", "العربية لغة المدينة. والقمة بالعربية والإنجليزية."),
+          r("Working week", "أسبوع العمل", "Most offices work Sunday to Thursday.", "تعمل أغلب المكاتب من الأحد إلى الخميس."),
+        ],
+      },
+      {
+        image: "aswan-sail", title: t2("Stay a little longer", "ابقَ قليلاً"), lead: t2("Alexandria is a few hours by train. Luxor and Aswan are a short flight. Both seas are within reach.", "الإسكندرية على بعد ساعات بالقطار، والأقصر وأسوان رحلة طيران قصيرة، والبحران قريبان."),
+      },
+    ],
+    cta: cta(undefined, "Apply to take part", "قدّم للمشاركة"),
   },
 };
 

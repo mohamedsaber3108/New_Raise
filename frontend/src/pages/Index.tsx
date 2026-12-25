@@ -2,6 +2,7 @@ import Layout from "@/components/site/Layout";
 import Seo from "@/components/site/Seo";
 import SailHero from "@/components/site/SailHero";
 import Tracks from "@/components/site/home/Tracks";
+import Doors from "@/components/site/home/Doors";
 import Match from "@/components/site/home/Match";
 import Year from "@/components/site/home/Year";
 import DayNight from "@/components/site/home/DayNight";
@@ -15,6 +16,7 @@ const Index = () => (
     <Seo title={home.h1} description={home.lead} />
     <SailHero />
     <Tracks />
+    <Doors />
     <Match />
     <Year />
     <DayNight />
