@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react-swc";
 import { BRANDS, DEFAULT_BRAND, type BrandId } from "./src/config/brands";
 
 const LOCALES = ["en", "ar"];
-const PAGES = ["", "/about", "/experience", "/program", "/startups", "/investors", "/partners", "/venue", "/tickets", "/speakers", "/news", "/contact", "/privacy", "/apply",
+const PAGES = ["", "/about", "/experience", "/program", "/startups", "/investors", "/partners", "/venue", "/countries", "/press", "/access", "/tickets", "/speakers", "/news", "/contact", "/privacy", "/apply",
   "/apply/company", "/apply/startup", "/apply/investor", "/apply/delegation", "/apply/university", "/apply/diaspora", "/apply/partner", "/apply/speaker", "/apply/media", "/apply/volunteer", "/apply/ticket", "/apply/status"];
 
 /** Writes sitemap.xml with both languages and hreflang links, when VITE_SITE_URL is set (for example https://example.com). */

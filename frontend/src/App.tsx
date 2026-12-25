@@ -50,7 +50,7 @@ const preferredLang = (): "en" | "ar" => {
 
 const Wait = () => <div role="status" aria-live="polite" style={{ minHeight: "100svh", background: "#0b0a09" }}><span className="sr-only">…</span></div>;
 
-const INFO = ["about", "experience", "program", "startups", "investors", "partners", "venue"];
+const INFO = ["about", "experience", "program", "startups", "investors", "partners", "venue", "countries", "press", "access"];
 
 /** Anything that does not start with /en or /ar is sent to the visitor's language. */
 const LangGate = () => {

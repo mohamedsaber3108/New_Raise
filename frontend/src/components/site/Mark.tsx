@@ -1,8 +1,10 @@
 import brand from "@/config/brand";
 import { TAIL_EG } from "@/config/brands";
+import FallMark from "./FallMark";
 
 /** The drawn wordmark. Each letter A is replaced by an orange sail. */
 const Mark = ({ className, label }: { className?: string; label?: string }) => {
+  if (brand.falls) return <FallMark className={className} label={label ?? brand.name} />;
   const m = brand.mark;
   const hasTail = !!brand.tail;
   const width = hasTail ? m.w + 330 + TAIL_EG.w : m.w;

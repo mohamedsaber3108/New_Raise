@@ -74,7 +74,7 @@ const start = async () => {
     // Initialize job queues
     require('./src/jobs/queue');
 
-    server.listen(PORT, () => {
+    server.listen(PORT, process.env.BIND_HOST || '127.0.0.1', () => {
       logger.info(`RAISE API running on port ${PORT} [${process.env.NODE_ENV}]`);
       logger.info(`Swagger docs: http://localhost:${PORT}/api/docs`);
     });
