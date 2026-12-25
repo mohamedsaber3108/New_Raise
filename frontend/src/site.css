@@ -365,3 +365,38 @@ html:not(.motion) .interlock .a, html:not(.motion) .interlock .b { transform: no
 /* The title is focused by script when the step changes; it is not a control */
 .site h1[tabindex="-1"]:focus-visible { outline: none; }
 .site .steps { margin-bottom: 1.75rem; }
+
+/* RAISE DOWN logo: up, a second thought, then the fall */
+.hdr .logo.falls { height: 2.7rem; }
+.ftr .logo.falls { height: auto; width: min(100%, 14rem); margin-bottom: 1.75rem; }
+.ftr .logo.falls svg { width: 100%; height: auto; }
+.site .logo.falls svg.fall { overflow: visible; }
+.fall-stem, .fall-head { fill: var(--orange-c); }
+.fall-stem { transform-origin: 12px 0; }
+.fall-head { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .go .fall-head { animation: fall-head 2s linear both; }
+  .go .fall-stem { animation: fall-stem 2s linear both; }
+  .go .fall-top { animation: fall-hit 2s linear both; }
+  .go .fall-l { animation: fall-in 0.62s cubic-bezier(0.3, 1.45, 0.5, 1) both; }
+}
+@keyframes fall-head {
+  0% { transform: translateY(-150px) rotate(180deg); animation-timing-function: cubic-bezier(0.2, 1.6, 0.4, 1); }
+  16% { transform: translateY(-228px) rotate(180deg); }
+  26% { transform: translateY(-228px) rotate(180deg); }
+  30% { transform: translateY(-228px) rotate(166deg); }
+  34% { transform: translateY(-228px) rotate(194deg); }
+  38% { transform: translateY(-230px) rotate(180deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6); }
+  50% { transform: translateY(-109px) rotate(0deg); }
+  56% { transform: translateY(12px); animation-timing-function: ease-out; }
+  64% { transform: translateY(-7px); }
+  72%, 100% { transform: none; }
+}
+@keyframes fall-stem {
+  0%, 50% { transform: scaleY(0.51); }
+  56% { transform: scaleY(1.06); }
+  64% { transform: scaleY(0.965); }
+  72%, 100% { transform: none; }
+}
+@keyframes fall-hit { 0%, 55% { transform: none; } 58% { transform: translateY(5px); } 66%, 100% { transform: none; } }
+@keyframes fall-in { from { transform: translateY(-122px); } to { transform: none; } }

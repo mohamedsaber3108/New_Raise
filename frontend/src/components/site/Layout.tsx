@@ -4,6 +4,7 @@ import { useLanguage } from "@/i18n";
 import brand from "@/config/brand";
 import { footerNav, nav, ui } from "@/content/site";
 import { f } from "@/content/forms";
+import { startTabIcon } from "@/lib/tabIcon";
 import Mark from "./Mark";
 
 /** Fades blocks in once, as they scroll into view. Without scripts every block is already visible. */
@@ -39,6 +40,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
   const first = useRef(true);
 
   useReveal(pathname);
+  useEffect(() => (brand.falls ? startTabIcon() : undefined), []);
 
   useEffect(() => {
     setOpen(false);
@@ -64,7 +66,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
       <div className="wipe" ref={wipe} aria-hidden="true" />
       <header className="hdr">
         <div className="wrap">
-          <Link className="logo" to={localePath("/")} aria-label={brand.name}><Mark /></Link>
+          <Link className={`logo${brand.falls ? " falls" : ""}`} to={localePath("/")} aria-label={brand.name}><Mark /></Link>
           <nav aria-label={L(ui.menu)}>
             <ul>
               {nav.map((n) => (
@@ -99,7 +101,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
         <div className="wrap">
           <div className="cols">
             <div>
-              <Link className="logo" to={localePath("/")} aria-label={brand.name}><Mark /></Link>
+              <Link className={`logo${brand.falls ? " falls" : ""}`} to={localePath("/")} aria-label={brand.name}><Mark /></Link>
               <p>{L(ui.date)}</p>
             </div>
             {footerNav.map((g, i) => (

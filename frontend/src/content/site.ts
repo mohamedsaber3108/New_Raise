@@ -278,7 +278,7 @@ export const pages: Record<string, InfoPage> = {
         numbered: true, title: t2("How a country joins", "كيف تنضم الدولة"), rows: [
           r("Invitation", "الدعوة", "Your embassy receives an invitation with the sectors we think fit your country and Egypt.", "تصل السفارة دعوة فيها القطاعات التي نراها مناسبة لدولتكم ومصر."),
           r("Plan", "التخطيط", "We plan the delegation with your embassy and trade attaché.", "نخطط للوفد مع السفارة والملحق التجاري."),
-          r("Pavilion", "الجناح", "You see your pavilion in the programme before you commit.", "ترى جناحك في البرنامج قبل أن تلتزم."),
+          r("Pavilion", "الجناح", "You approve the size, place and cost of your pavilion before you commit.", "توافق على مساحة جناحك ومكانه وتكلفته قبل أن تلتزم."),
           r("Six months", "ستة أشهر", "Meetups, workshops and challenges keep the work going until the summit, and after it.", "لقاءات وورش وتحديات تُبقي العمل مستمراً حتى القمة وبعدها."),
         ],
       },
@@ -301,12 +301,12 @@ export const pages: Record<string, InfoPage> = {
       },
       {
         title: t2("Targets for the first edition", "أهداف النسخة الأولى"), lead: t2("These are planning targets, not commitments. We update each number as countries confirm.", "هذه أهداف تخطيطية وليست تعهدات. نحدّث كل رقم عندما تؤكد الدول مشاركتها."), rows: [
-          r("Countries", "الدول", "Up to 50 country pavilions.", "حتى 50 جناح دولة."),
-          r("Startups", "الشركات الناشئة", "Up to 2,500 from around the world.", "حتى 2,500 من أنحاء العالم."),
-          r("Meetings", "اللقاءات", "Up to 10,000 booked meetings.", "حتى 10,000 لقاء محجوز."),
+          r("Countries", "الدول", "50 country pavilions.", "50 جناح دولة."),
+          r("Startups", "الشركات الناشئة", "2,500 from around the world.", "2,500 من أنحاء العالم."),
+          r("Meetings", "اللقاءات", "10,000 booked meetings.", "10,000 لقاء محجوز."),
         ],
       },
-      { tone: "orange", title: t2("Contact the press team", "تواصل مع فريق الصحافة"), lead: t2(`Interviews, logos, photos and facts: write to ${brand.email}. We answer within two working days.`, `للمقابلات والشعارات والصور والمعلومات: راسل ${brand.email}. نرد خلال يومي عمل.`) },
+      { tone: "orange", title: t2("Contact the press team", "تواصل مع فريق الصحافة"), lead: t2(`Interviews, logos, photos and facts: write to ${brand.email}.`, `للمقابلات والشعارات والصور والمعلومات: راسل ${brand.email}.`) },
     ],
     cta: cta("media", "Apply for media access", "قدّم للتغطية الصحفية"),
   },
