@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/i18n";
-import { home, ui } from "@/content/site";
+import { home, journey, ui } from "@/content/site";
 import { f } from "@/content/forms";
 import { img } from "@/content/images";
 
@@ -15,8 +15,15 @@ type Scene = {
   dispose(): void;
 };
 
+const END = 0.93; // the last formation is finished a little before the hero scrolls away
+/** Scroll (0..1) to stop (0..4): every formation holds still for a moment before the next flight. */
+const toStop = (p: number) => {
+  const x = Math.min(1, p / END) * (journey.length - 1), i = Math.floor(x);
+  return i + Math.min(1, Math.max(0, (x - i - 0.16) / 0.68));
+};
+
 /**
- * Fleet of sails that builds a pyramid as the page scrolls. The text is real HTML and is readable
+ * Fleet of sails that rebuilds Egypt as the page scrolls: river, pyramid, rosette, lighthouse, arrow. The text is real HTML and is readable
  * before, and without, the 3D scene. The scene (three.js) is loaded after first paint.
  */
 const SailHero = () => {
@@ -57,8 +64,9 @@ const SailHero = () => {
         const r = el.getBoundingClientRect();
         const span = Math.max(1, r.height - window.innerHeight);
         const p = Math.min(1, Math.max(0, -r.top / span));
-        s.setProgress(p);
-        setStage(p < 0.3 ? 0 : p < 0.68 ? 1 : 2);
+        const stop = toStop(p);
+        s.setProgress(stop);
+        setStage(Math.round(stop));
       };
       const onMove = (e: PointerEvent) => s.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
       const ro = new ResizeObserver(() => { s.resize(); progress(); });
@@ -82,6 +90,12 @@ const SailHero = () => {
   }, [lang]);
 
   const live = mode === "live";
+  const goTo = (i: number) => {
+    const el = root.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * END * (i / (journey.length - 1)), behavior: "smooth" });
+  };
   return (
     <section ref={root} className={`hero ${mode}`} style={{ backgroundImage: `url(${img("evening")})` }} aria-labelledby="hero-title">
       <div className="stick">
@@ -97,10 +111,26 @@ const SailHero = () => {
             </div>
             <p className="sr-only">{L(f.sailsFallback)}</p>
           </div>
-          <div className={`stage${live && stage !== 1 ? " off" : ""}`}><p className="display big">{L(home.stage2)}</p></div>
-          <div className={`stage${live && stage !== 2 ? " off" : ""}`}><p className="display big">{L(home.stage3)}</p></div>
+          {journey.slice(1).map((j, k) => (
+            <div key={k} className={`stage side${live && stage !== k + 1 ? " off" : ""}`}>
+              <p className="display big">{L(j.line)}</p>
+              <p className="lead">{L(j.note)}</p>
+              {k === journey.length - 2 && live && (
+                <div className="acts">
+                  <Link className="btn" tabIndex={stage === k + 1 ? 0 : -1} to={localePath("/apply")}>{L(ui.apply)}</Link>
+                  <Link className="btn line" tabIndex={stage === k + 1 ? 0 : -1} to={localePath("/egypt")}>{L(ui.egypt)}</Link>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-        <span className="cue" aria-hidden="true" />
+        {live && (
+          <ol className="rail">
+            {journey.map((j, i) => (
+              <li key={i}><button type="button" aria-current={stage === i ? "step" : undefined} className={i <= stage ? "on" : undefined} onClick={() => goTo(i)}><span>{L(j.place)}</span></button></li>
+            ))}
+          </ol>
+        )}
       </div>
     </section>
   );

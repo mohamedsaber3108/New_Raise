@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLanguage } from "@/i18n";
 import { cities, home } from "@/content/site";
 import { f } from "@/content/forms";
-import { img } from "@/content/images";
+import { img, triClass } from "@/content/images";
 import { EGYPT, NILE } from "@/assets/brand/egypt";
 
 /** Egypt with three triangles. The chosen city grows and its picture is cut into a triangle of its own. */
@@ -34,7 +34,7 @@ const Cities = () => {
                 <button key={c.id} type="button" className="chip" aria-pressed={c.id === id} onClick={() => choose(c.id)}>{L(c.name)}</button>
               ))}
             </div>
-            <div className="tri"><img key={city.id} src={img(city.image)} alt="" width={704} height={634} loading="lazy" decoding="async" /></div>
+            <div className={triClass(city.image)}><img key={city.id} src={img(city.image)} alt="" width={704} height={634} loading="lazy" decoding="async" /></div>
             <h3>{L(city.name)}</h3>
             <p>{L(city.text)}</p>
           </div>

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "@/i18n";
 import { home } from "@/content/site";
 import { TRACKS } from "@/content/apply";
-import { img } from "@/content/images";
+import { img, triClass } from "@/content/images";
 
 /** Ten ways in. The picture is a triangle that grows from its tip to its base each time you change the choice. */
 const Tracks = () => {
@@ -27,7 +27,7 @@ const Tracks = () => {
             ))}
           </ol>
           <div className="pick" aria-live="polite">
-            <div className="tri"><img key={track.id} className="swap" src={img(track.image)} alt="" width={960} height={864} loading="lazy" decoding="async" /></div>
+            <div className={triClass(track.image)}><img key={track.id} className="swap" src={img(track.image)} alt="" width={960} height={864} loading="lazy" decoding="async" /></div>
             <div className="detail">
               <p>{L(track.line)}</p>
               <ul>{track.gets.map((g, k) => <li key={k}>{L(g)}</li>)}</ul>
