@@ -7,7 +7,7 @@ const nAr = brand.nameAr;
 export const ui = {
   apply: t2("Apply to take part", "قدّم للمشاركة"),
   passes: t2("See passes", "شاهد التذاكر"),
-  date: t2("Cairo, dates to be announced", "القاهرة، المواعيد تُعلن قريباً"),
+  date: t2("Cairo, mid-2027. Exact dates to be announced", "القاهرة، منتصف 2027. المواعيد تُعلن قريباً"),
   menu: t2("Menu", "القائمة"),
   close: t2("Close", "إغلاق"),
   signIn: t2("Sign in", "تسجيل الدخول"),
@@ -31,12 +31,12 @@ export const footerNav: { title: Text; links: { path: string; label: Text }[] }[
     title: t2("Take part", "شارك"), links: [
       { path: "/apply", label: t2("Apply", "التقديم") }, { path: "/tickets", label: t2("Passes", "التذاكر") },
       { path: "/startups", label: t2("Startups", "الشركات الناشئة") }, { path: "/investors", label: t2("Investors", "المستثمرون") },
-      { path: "/partners", label: t2("Partners", "الشركاء") }],
+      { path: "/partners", label: t2("Partners", "الشركاء") }, { path: "/countries", label: t2("Countries", "الدول") }],
   },
   {
     title: t2("Get in touch", "تواصل"), links: [
       { path: "/contact", label: t2("Contact and questions", "تواصل وأسئلة") }, { path: "/apply/status", label: t2("Check an application", "تابع طلبك") },
-      { path: "/news", label: t2("News", "الأخبار") }, { path: "/privacy", label: t2("Privacy", "الخصوصية") }],
+      { path: "/news", label: t2("News", "الأخبار") }, { path: "/press", label: t2("Press room", "غرفة الصحافة") }, { path: "/access", label: t2("Everyone is welcome", "الجميع مرحّب به") }, { path: "/privacy", label: t2("Privacy", "الخصوصية") }],
   },
 ];
 
@@ -150,6 +150,13 @@ export const pages: Record<string, InfoPage> = {
           r("15 minutes", "15 دقيقة", "A focused meeting, long enough to start an agreement.", "لقاء مركّز يكفي لبدء اتفاق."),
         ],
       },
+      {
+        title: t2("After the handshake", "بعد المصافحة"), rows: [
+          r("30, 60 and 90 days", "30 و60 و90 يوماً", "Every agreement gets a reminder and a short check-in at each mark.", "كل اتفاق يصله تذكير ومتابعة قصيرة عند كل موعد."),
+          r("Two questions", "سؤالان فقط", "After each meeting you answer two questions, so the next match is better.", "بعد كل لقاء تجيب عن سؤالين، فيصبح التوفيق التالي أدق."),
+          r("Counted, not claimed", "نحسب ولا ندّعي", "We publish what happened: companies opened, people hired, deals signed.", "ننشر ما حدث فعلاً: شركات افتُتحت، ووظائف شُغلت، واتفاقات وُقّعت."),
+        ],
+      },
     ],
     cta: cta("company", "Apply as a company", "قدّم كشركة"),
   },
@@ -206,6 +213,14 @@ export const pages: Record<string, InfoPage> = {
           r("After Cairo", "بعد القاهرة", "Introductions to the right official body when you decide to go further.", "تعريف بالجهة الرسمية المختصة عندما تقرر الاستمرار."),
         ],
       },
+      {
+        tone: "paper", title: t2("If you want to open in Egypt", "إن أردت أن تفتح في مصر"), numbered: true, rows: [
+          r("Explore", "تستكشف", "Visit the market and meet the partners that fit you.", "تزور السوق وتقابل الشركاء المناسبين."),
+          r("Establish", "تؤسس", "We point you to the official investor services body and follow up after your visit.", "نوجّهك إلى جهة خدمات المستثمرين الرسمية ونتابعك بعد الزيارة."),
+          r("Hire", "توظف", "Meet universities and graduates at the career fair.", "تلتقي بالجامعات والخريجين في ملتقى التوظيف."),
+          r("Grow", "تتوسع", "Serve Egypt, the region and Africa from one base.", "تخدم مصر والمنطقة وأفريقيا من قاعدة واحدة."),
+        ],
+      },
     ],
     cta: cta("investor", "Apply as an investor", "قدّم كمستثمر"),
   },
@@ -237,11 +252,88 @@ export const pages: Record<string, InfoPage> = {
           r("Arriving", "الوصول", "Cairo International Airport is the closest to New Cairo.", "مطار القاهرة الدولي هو الأقرب للقاهرة الجديدة."),
           r("Visas", "التأشيرة", "Check the rules for your passport with the Egyptian consulate before you book.", "راجع شروط جواز سفرك مع القنصلية المصرية قبل الحجز."),
           r("Hotels", "الفنادق", "We will share partner hotels once they are agreed. Until then, please do not trust offers sent in our name.", "سنعلن الفنادق الشريكة بعد الاتفاق معها. وحتى ذلك الحين لا تثق في أي عرض يُرسل باسمنا."),
+          r("Getting around", "التنقل", "One transport plan from the airport, the hotels and the venue, published before you book, so nobody is stuck in traffic on the first day.", "خطة نقل واحدة من المطار والفنادق إلى المكان، تُنشر قبل الحجز، حتى لا يعلق أحد في الزحام في اليوم الأول."),
+          r("Entry", "الدخول", "Entry is planned in time slots, so you do not queue at the door.", "ننظّم الدخول بمواعيد محددة، فلا تنتظر في طابور."),
           r("Access needs", "احتياجات خاصة", "Write to us early and we will plan around you.", "راسلنا مبكراً لنرتّب ما يناسبك."),
         ],
       },
     ],
     cta: cta(undefined, "Take part", "شارك"),
+  },
+  countries: {
+    title: t2("Bring your whole country", "أحضر دولتك كاملة"),
+    lead: t2("A country takes a pavilion and brings its companies, startups, investors and officials together under one flag.", "تحجز الدولة جناحاً وتجمع شركاتها وشركاتها الناشئة ومستثمريها وممثليها الرسميين تحت علم واحد."),
+    image: "egypt-orbit",
+    blocks: [
+      {
+        tone: "paper", title: t2("The delegation we propose", "الوفد الذي نقترحه"),
+        lead: t2("A proposed minimum, to be agreed with each country. The summit itself stays open to everyone.", "حد أدنى مقترح نتفق عليه مع كل دولة. أما القمة نفسها فمفتوحة للجميع."), rows: [
+          r("Startups", "شركات ناشئة", "At least 40, two people from each, looking for pilots, investors and a new market.", "40 على الأقل، بفردين من كل شركة، تبحث عن تجارب تشغيلية ومستثمرين وسوق جديد."),
+          r("Companies", "شركات", "Around 30, to trade, invest or open an office in Egypt.", "نحو 30 شركة، للتجارة أو الاستثمار أو فتح مكتب في مصر."),
+          r("Investors", "مستثمرون", "Around 30 from funds and family offices, looking for serious projects.", "نحو 30 من الصناديق ومكاتب العائلات، يبحثون عن مشروعات جادة."),
+          r("Officials", "ممثلون رسميون", "Around 15 from the embassy, enabling bodies and universities.", "نحو 15 من السفارة وجهات التمكين والجامعات."),
+        ],
+      },
+      {
+        numbered: true, title: t2("How a country joins", "كيف تنضم الدولة"), rows: [
+          r("Invitation", "الدعوة", "Your embassy receives an invitation with the sectors we think fit your country and Egypt.", "تصل السفارة دعوة فيها القطاعات التي نراها مناسبة لدولتكم ومصر."),
+          r("Plan", "التخطيط", "We plan the delegation with your embassy and trade attaché.", "نخطط للوفد مع السفارة والملحق التجاري."),
+          r("Pavilion", "الجناح", "You see your pavilion in the programme before you commit.", "ترى جناحك في البرنامج قبل أن تلتزم."),
+          r("Six months", "ستة أشهر", "Meetups, workshops and challenges keep the work going until the summit, and after it.", "لقاءات وورش وتحديات تُبقي العمل مستمراً حتى القمة وبعدها."),
+        ],
+      },
+      { tone: "ink", title: t2("What your country gets", "ما تحصل عليه دولتكم"), lead: t2("A voice in planning, a personal schedule of meetings for every delegate, and a results report after the summit. We count what happened, and we do not promise it in advance.", "صوت في التخطيط، وجدول لقاءات شخصي لكل عضو في الوفد، وتقرير بالنتائج بعد القمة. نحسب ما حدث فعلاً ولا نعد به مقدماً.") },
+    ],
+    cta: cta("delegation", "Register your country", "سجّل دولتك"),
+  },
+  press: {
+    title: t2("Press room", "غرفة الصحافة"),
+    lead: t2("The facts in one place. Numbers marked as targets are goals, not promises.", "الحقائق في مكان واحد. الأرقام المذكورة كأهداف هي أهداف لا وعود."),
+    image: "river-boat",
+    blocks: [
+      {
+        tone: "paper", title: t2("The story in a line", "القصة في سطر"), rows: [
+          r("What", "ما هو", "An event where countries attend, not only companies, with work through the year and one summit in Cairo.", "حدث تحضر فيه الدول لا الشركات وحدها، مع نشاط على مدار السنة وقمة واحدة في القاهرة."),
+          r("Where and when", "أين ومتى", "Cairo, planned for mid-2027. Exact dates and venue will be announced once confirmed.", "القاهرة، ومخطط له منتصف 2027. تُعلن المواعيد والمكان بعد التأكيد."),
+          r("Format", "الصيغة", "Four summit days, evenings on the Nile, and activities every month before and after.", "أربعة أيام للقمة، وأمسيات على النيل، وأنشطة كل شهر قبلها وبعدها."),
+          r("How people meet", "كيف يلتقي الناس", "Meetings of 15 minutes, arranged before anyone travels.", "لقاءات من 15 دقيقة تُرتَّب قبل أن يسافر أحد."),
+        ],
+      },
+      {
+        title: t2("Targets for the first edition", "أهداف النسخة الأولى"), lead: t2("These are planning targets, not commitments. We update each number as countries confirm.", "هذه أهداف تخطيطية وليست تعهدات. نحدّث كل رقم عندما تؤكد الدول مشاركتها."), rows: [
+          r("Countries", "الدول", "Up to 50 country pavilions.", "حتى 50 جناح دولة."),
+          r("Startups", "الشركات الناشئة", "Up to 2,500 from around the world.", "حتى 2,500 من أنحاء العالم."),
+          r("Meetings", "اللقاءات", "Up to 10,000 booked meetings.", "حتى 10,000 لقاء محجوز."),
+        ],
+      },
+      { tone: "orange", title: t2("Contact the press team", "تواصل مع فريق الصحافة"), lead: t2(`Interviews, logos, photos and facts: write to ${brand.email}. We answer within two working days.`, `للمقابلات والشعارات والصور والمعلومات: راسل ${brand.email}. نرد خلال يومي عمل.`) },
+    ],
+    cta: cta("media", "Apply for media access", "قدّم للتغطية الصحفية"),
+  },
+  access: {
+    title: t2("Everyone is welcome", "الجميع مرحّب به"),
+    lead: t2("This is what we are planning for every guest. If you need something else, write to us early.", "هذا ما نخطط له لكل ضيف. وإن احتجت شيئاً آخر فراسلنا مبكراً."),
+    image: "nile-islands",
+    blocks: [
+      {
+        tone: "paper", title: t2("On the ground", "على الأرض"), rows: [
+          r("Step-free routes", "ممرات بلا درج", "Wide routes, sign language on request, and a tactile map.", "ممرات واسعة، ولغة إشارة عند الطلب، وخريطة ملموسة."),
+          r("A quiet room", "غرفة هدوء", "A place without phones, marked on the map.", "مكان بلا هواتف، موضّح على الخريطة."),
+          r("Prayer room", "مصلى", "Clear location and times in the programme.", "مكان ومواعيد واضحة في البرنامج."),
+          r("Children", "الأطفال", "Daytime care for participants' children.", "رعاية نهارية لأطفال المشاركين."),
+          r("Medical point", "نقطة طبية", "A team and a clearly marked place in each hall.", "فريق ومكان واضح في كل قاعة."),
+        ],
+      },
+      {
+        title: t2("A lighter footprint", "أثر أخف"), rows: [
+          r("Water points", "نقاط مياه", "Refill your bottle instead of using plastic ones.", "عبّئ زجاجتك بدل الزجاجات البلاستيكية."),
+          r("Stands that return", "أجنحة تعود", "Frames are rented and used again the next year.", "الهياكل تُستأجر وتُستخدم مجدداً العام التالي."),
+          r("Food that is shared", "طعام يُوزَّع", "Surplus food goes to a food bank every night.", "الفائض من الطعام يذهب كل ليلة إلى بنك الطعام."),
+          r("The number, after", "الرقم بعد القمة", "We publish the environmental result after the summit, not a promise before it.", "ننشر النتيجة البيئية بعد القمة، لا وعداً قبلها."),
+        ],
+      },
+    ],
+    cta: cta(undefined, "Tell us what you need", "أخبرنا بما تحتاجه"),
   },
 };
 
